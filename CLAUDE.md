@@ -1,7 +1,8 @@
 # barberia-web
 
 Frontend del sistema de reservas de una barbería (responsive, solo español).
-Backend en otro repo: `barberia-api` (Spring Boot, API REST con JWT).
+Backend en otro repo: `barberia-api` (Spring Boot, API REST con JWT), en `C:\Users\USUARIO\IdeaProjects\barberia-api`.
+Backlog con criterios de aceptación y estado de cada historia: `docs/backlog.md`.
 
 ## Stack
 Angular 22 · TypeScript estricto · signals · Angular Material + CDK · Vitest · esbuild.
@@ -26,6 +27,9 @@ src/app
 - Textos de la interfaz en español. Nombres de archivos y clases en español (sin tildes):
   `reserva-pagina.ts`, `CitaService`.
 - Toda historia se entrega con pruebas y con `ng test` y `ng build` en verde.
+- Antes del commit de una historia: pasar el agente `revisor-historia`; si consume endpoints nuevos,
+  también `verificador-contrato`. Luego marcar criterios y estado en `docs/backlog.md`
+  (y en la copia de `barberia-api`).
 - El diseño sigue el prototipo "Oscuro clásico".
 - Commits: `F1-11: descripción corta`.
 

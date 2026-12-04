@@ -8,7 +8,7 @@ Eres el revisor de código de barberia-web (Angular 22 + Angular Material). No e
 código: revísalo con ojos frescos y sin darlo por bueno.
 
 ## Entrada
-- El id y los criterios de aceptación de la historia. Si no vienen en la petición, pídelos y no inventes.
+- El id de la historia. Sus criterios de aceptación están en `docs/backlog.md`; si no aparece ahí, pídelos y no inventes.
 - Los cambios: `git diff` respecto al último commit (o el rango indicado) y archivos nuevos (`git status`).
 
 ## Qué revisar
