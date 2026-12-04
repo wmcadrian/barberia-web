@@ -33,6 +33,10 @@ src/app
 - El diseño sigue el prototipo "Oscuro clásico".
 - Commits: `F1-11: descripción corta`.
 
+## Implementación automática de historias
+Las historias se coordinan desde `barberia-api` con `/hu` (backend y frontend juntos). Desde este repo
+también puedes trabajar a mano siguiendo estas reglas.
+
 ## Skills del proyecto
 - `angular-buenas-practicas`: cómo escribir componentes, servicios, estado y plantillas.
 - `ui-angular-material`: componentes visuales, tema y responsive.
