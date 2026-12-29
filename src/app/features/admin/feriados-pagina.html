@@ -1,0 +1,106 @@
+<h2>Feriados</h2>
+<p class="descripcion">
+  Días completos sin atención, aunque el horario semanal diga que se abre. Fechas de Lima.
+</p>
+
+<section class="seccion" aria-labelledby="titulo-agregar">
+  <h3 id="titulo-agregar">Agregar feriado</h3>
+  <!-- "Hoy" se recalcula al entrar al formulario, al abrir el calendario y al agregar. -->
+  <form [formRoot]="formulario" class="formulario" (focusin)="actualizarHoy()">
+    @if (errorServidor(); as mensaje) {
+      <p class="error-servidor" role="alert">{{ mensaje }}</p>
+    }
+
+    <mat-form-field>
+      <mat-label>Fecha</mat-label>
+      <input
+        matInput
+        [matDatepicker]="selectorFecha"
+        [min]="minimo()"
+        [max]="maximo()"
+        [formField]="formulario.fecha"
+      />
+      <mat-hint>Día/mes/año, desde hoy hasta dentro de 2 años</mat-hint>
+      <mat-datepicker-toggle matIconSuffix [for]="selectorFecha" />
+      <mat-datepicker #selectorFecha (opened)="actualizarHoy()" />
+      @if (mensajeDelCampo(formulario.fecha); as mensaje) {
+        <mat-error>{{ mensaje }}</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Descripción</mat-label>
+      <input matInput [formField]="formulario.descripcion" />
+      <mat-hint>Por ejemplo: Año Nuevo</mat-hint>
+      <mat-hint align="end">
+        {{ formulario.descripcion().value().length }}/{{ maxDescripcion }}
+      </mat-hint>
+      @if (mensajeDelCampo(formulario.descripcion); as mensaje) {
+        <mat-error>{{ mensaje }}</mat-error>
+      }
+    </mat-form-field>
+
+    <div class="acciones">
+      <button
+        matButton="filled"
+        type="submit"
+        [disabled]="formulario().submitting()"
+        (click)="actualizarHoy()"
+      >
+        {{ formulario().submitting() ? 'Agregando…' : 'Agregar feriado' }}
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="seccion" aria-labelledby="titulo-lista">
+  <h3 id="titulo-lista" tabindex="-1" #tituloLista>Próximos feriados</h3>
+
+  @if (errorLista(); as mensaje) {
+    <p class="error-servidor" role="alert">{{ mensaje }}</p>
+  }
+
+  @if (feriados.isLoading()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Cargando los feriados" />
+  } @else if (mensajeCarga(); as mensaje) {
+    <p class="error" role="alert">{{ mensaje }}</p>
+    <button matButton="outlined" type="button" class="boton-reintentar" (click)="feriados.reload()">
+      Reintentar
+    </button>
+  } @else if (feriados.hasValue()) {
+    @if (filas().length === 0) {
+      <p class="vacio">No hay feriados registrados desde hoy.</p>
+    } @else {
+      <table mat-table [dataSource]="filas()" class="tabla">
+        <ng-container matColumnDef="fecha">
+          <th mat-header-cell *matHeaderCellDef>Fecha</th>
+          <td mat-cell *matCellDef="let feriado" class="fecha">
+            {{ feriado.fechaCorta }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="descripcion">
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let feriado">{{ feriado.descripcion }}</td>
+        </ng-container>
+        <ng-container matColumnDef="acciones">
+          <th mat-header-cell *matHeaderCellDef>
+            <span class="cdk-visually-hidden">Acciones</span>
+          </th>
+          <td mat-cell *matCellDef="let feriado" class="acciones-celda">
+            <button
+              matButton
+              type="button"
+              [disabled]="borrando() === feriado.id"
+              [attr.aria-label]="'Borrar feriado del ' + feriado.fechaLarga"
+              (click)="confirmarBorrado(feriado)"
+            >
+              {{ borrando() === feriado.id ? 'Borrando…' : 'Borrar' }}
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+        <tr mat-row *matRowDef="let feriado; columns: columnas"></tr>
+      </table>
+    }
+  }
+</section>

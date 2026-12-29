@@ -9,6 +9,7 @@ import {
   MatCardTitle,
 } from '@angular/material/card';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
 import { mensajeDeError } from '../../core/api/errores';
 import { Rol, Usuario } from '../../core/api/modelos';
@@ -32,6 +33,7 @@ const NOMBRES_ROL: Record<Rol, string> = {
     MatCardActions,
     MatButton,
     MatProgressBar,
+    RouterLink,
   ],
   templateUrl: './inicio-pagina.html',
   styleUrl: './inicio-pagina.scss',
@@ -60,6 +62,8 @@ export class InicioPagina {
     return error ? mensajeDeError(error) : null;
   });
   protected readonly saliendo = signal(false);
+  /** F1-06: acceso a la configuración del negocio (el menú por rol completo llega en F1-04). */
+  protected readonly esAdmin = computed(() => this.sesion.tieneRol('ADMIN'));
 
   protected cerrarSesion(): void {
     this.saliendo.set(true);

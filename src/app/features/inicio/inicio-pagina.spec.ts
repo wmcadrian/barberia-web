@@ -107,4 +107,27 @@ describe('InicioPagina', () => {
     expect(texto()).toContain('Hola, ana@correo.pe');
     expect(texto()).toContain('Administrador');
   });
+
+  const enlaceConfiguracion = () =>
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Configuración del negocio',
+    );
+
+  it('un cliente no ve el acceso a la configuración del negocio', async () => {
+    http.expectOne(`${API}/api/yo`).flush(USUARIO_PRUEBA);
+    await fixture.whenStable();
+    expect(enlaceConfiguracion()).toBeUndefined();
+  });
+
+  it('el admin ve el acceso a la configuración del negocio', async () => {
+    http.expectOne(`${API}/api/yo`).flush(USUARIO_PRUEBA);
+    const sesion = TestBed.inject(SesionService);
+    const login = firstValueFrom(sesion.iniciarSesion({ email: 'a@b.pe', contrasena: 'x' }));
+    http
+      .expectOne(`${API}/api/publico/auth/login`)
+      .flush(sesionPrueba('tok-2', 15, { ...USUARIO_PRUEBA, roles: ['ADMIN'] }));
+    await login;
+    await fixture.whenStable();
+    expect(enlaceConfiguracion()?.getAttribute('href')).toBe('/admin/configuracion');
+  });
 });

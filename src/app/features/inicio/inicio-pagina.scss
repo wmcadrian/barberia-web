@@ -33,7 +33,13 @@ h1 {
   color: var(--mat-sys-error);
 }
 
-mat-card-actions button {
+.acciones {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+mat-card-actions button,
+mat-card-actions a {
   min-height: 48px;
 }
 

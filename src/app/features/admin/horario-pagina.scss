@@ -1,0 +1,49 @@
+.dias {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 16px;
+  padding: 12px 0 4px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.dia-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 200px;
+  min-height: 56px;
+}
+
+.dia-nombre {
+  margin: 0;
+  font: var(--mat-sys-title-medium);
+}
+
+.horas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  flex: 2 1 280px;
+}
+
+.horas mat-form-field {
+  flex: 1 1 128px;
+}
+
+.cerrado {
+  flex: 2 1 280px;
+  margin: 0;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-large);
+}

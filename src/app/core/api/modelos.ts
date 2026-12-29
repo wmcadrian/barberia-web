@@ -67,3 +67,75 @@ export interface ProblemDetails {
   /** Solo en los 400 de validación. */
   errores?: ErrorCampo[];
 }
+
+// --- F1-06: configuración del negocio ---
+
+/**
+ * Reglas del negocio (`GET /api/admin/configuracion/reglas`). Minutos, horas y días según el
+ * nombre; `adelantoMonto` en soles con 2 decimales. `zonaHoraria` es solo de lectura.
+ */
+export interface ReglasNegocio {
+  zonaHoraria: string;
+  intervaloInicioMin: number;
+  margenMin: number;
+  anticipacionMin: number;
+  diasMaxAdelante: number;
+  adelantoMonto: number;
+  minutosParaPagar: number;
+  horasParaValidar: number;
+  horasLimiteCancelar: number;
+  toleranciaNoAsistioMin: number;
+  maxCitasActivas: number;
+}
+
+/** Cuerpo de `PUT /api/admin/configuracion/reglas`: todas las reglas, sin la zona horaria. */
+export type ReglasNegocioPeticion = Omit<ReglasNegocio, 'zonaHoraria'>;
+
+/** Día ISO de la semana: 1 = lunes ... 7 = domingo. */
+export type DiaSemana = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+
+/** Un día abierto con un solo tramo; horas `HH:mm` de Lima. */
+export interface DiaHorario {
+  diaSemana: DiaSemana;
+  abre: string;
+  cierra: string;
+}
+
+/**
+ * Horario semanal (`GET`/`PUT /api/admin/configuracion/horario`): solo los días abiertos;
+ * un día que no está en la lista está cerrado.
+ */
+export interface HorarioSemanal {
+  dias: DiaHorario[];
+}
+
+/** Feriado de día completo; `fecha` en `yyyy-MM-dd`. */
+export interface Feriado {
+  id: string;
+  fecha: string;
+  descripcion: string;
+}
+
+/** Cuerpo de `POST /api/admin/configuracion/feriados`. */
+export interface FeriadoPeticion {
+  fecha: string;
+  descripcion: string;
+}
+
+/**
+ * `GET /api/publico/configuracion` (sin sesión): lo que necesita la reserva.
+ * `feriados`: de hoy hasta el último día reservable. Aún sin pantalla (la usará la reserva).
+ */
+export interface ConfiguracionPublica {
+  zonaHoraria: string;
+  intervaloInicioMin: number;
+  anticipacionMin: number;
+  diasMaxAdelante: number;
+  adelantoMonto: number;
+  minutosParaPagar: number;
+  horasParaValidar: number;
+  horasLimiteCancelar: number;
+  maxCitasActivas: number;
+  horario: DiaHorario[];
+  feriados: Feriado[];
+}

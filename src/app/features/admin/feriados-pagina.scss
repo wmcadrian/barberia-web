@@ -1,0 +1,42 @@
+.seccion {
+  margin-bottom: 24px;
+}
+
+h3 {
+  margin: 0 0 12px;
+  font: var(--mat-sys-title-medium);
+  color: var(--mat-sys-primary);
+}
+
+h3:focus {
+  outline: none;
+}
+
+h3:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+}
+
+.tabla {
+  width: 100%;
+}
+
+.tabla .acciones-celda {
+  text-align: end;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.tabla button {
+  min-height: 48px;
+}
+
+.vacio {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-large);
+}
+
+.fecha {
+  white-space: nowrap;
+}

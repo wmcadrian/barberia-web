@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { autenticadoGuard } from './core/sesion/guards';
+import { autenticadoGuard, rolGuard } from './core/sesion/guards';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'inicio' },
@@ -22,6 +22,12 @@ export const routes: Routes = [
     canMatch: [autenticadoGuard],
     title: 'Inicio',
     loadComponent: () => import('./features/inicio/inicio-pagina').then((m) => m.InicioPagina),
+  },
+  {
+    // F1-06: configuración del negocio. El backend responde 403 a quien no sea ADMIN.
+    path: 'admin',
+    canMatch: [rolGuard(['ADMIN'])],
+    loadChildren: () => import('./features/admin/admin.routes').then((m) => m.ADMIN_RUTAS),
   },
   { path: '**', redirectTo: 'inicio' },
 ];

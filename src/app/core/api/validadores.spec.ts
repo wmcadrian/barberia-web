@@ -18,8 +18,11 @@ describe('validadores', () => {
 
     // 37 caracteres, 74 bytes.
     modelo.set({ contrasena: 'ñ'.repeat(37) });
-    expect(formulario.contrasena().errors().map((e) => e.message)).toEqual([
-      mensajeMaximoBytes(72),
-    ]);
+    expect(
+      formulario
+        .contrasena()
+        .errors()
+        .map((e) => e.message),
+    ).toEqual([mensajeMaximoBytes(72)]);
   });
 });

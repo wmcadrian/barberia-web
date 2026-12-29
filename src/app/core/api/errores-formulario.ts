@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { FieldTree, isFieldTree, ValidationError } from '@angular/forms/signals';
+import { FieldTree, FormFieldBinding, isFieldTree, ValidationError } from '@angular/forms/signals';
 import { ErrorCampo } from './modelos';
 
 function esErrorCampo(valor: unknown): valor is ErrorCampo {
@@ -41,10 +41,42 @@ export function erroresDelServidor<T extends object>(
   formulario: FieldTree<T>,
 ): ValidationError.WithOptionalFieldTree[] {
   const campos = formulario as unknown as Record<string, unknown>;
+  return erroresEnCampos(error, (campo) => campos[campo]);
+}
+
+/**
+ * Como `erroresDelServidor`, pero `buscar` decide a qué campo del formulario va cada error
+ * (p. ej. `dias[0].cierra`, cuyo índice es el de la lista enviada y no el de la pantalla).
+ * Los errores sin campo, o para los que `buscar` no da un campo, se omiten.
+ */
+export function erroresEnCampos(
+  error: unknown,
+  buscar: (campo: string) => unknown,
+): ValidationError.WithOptionalFieldTree[] {
   return erroresPorCampo(error).flatMap(({ campo, mensaje }) => {
-    const fieldTree = campo ? campos[campo] : undefined;
+    const fieldTree = campo ? buscar(campo) : undefined;
     return isFieldTree(fieldTree)
       ? [{ kind: 'servidor', message: capitalizar(mensaje), fieldTree }]
       : [];
   });
+}
+
+/** El control que aparece antes en la página. */
+function primeroEnPagina(a: FormFieldBinding | undefined, b: FormFieldBinding): FormFieldBinding {
+  return a && !(a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_PRECEDING)
+    ? a
+    : b;
+}
+
+/**
+ * Lleva el foco al primer control de la página (en orden del DOM) que tiene un error.
+ * Devuelve `false` si ningún control visible tiene errores (la página enfoca el mensaje general).
+ */
+export function enfocarPrimerError<T>(formulario: FieldTree<T>): boolean {
+  const primero = formulario()
+    .errorSummary()
+    .flatMap((error) => error.fieldTree().formFieldBindings())
+    .reduce<FormFieldBinding | undefined>(primeroEnPagina, undefined);
+  primero?.focus();
+  return primero !== undefined;
 }

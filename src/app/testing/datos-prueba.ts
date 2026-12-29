@@ -1,4 +1,4 @@
-import { SesionRespuesta, Usuario } from '../core/api/modelos';
+import { ReglasNegocio, SesionRespuesta, Usuario } from '../core/api/modelos';
 
 /** Datos de prueba compartidos por los specs (solo pruebas: no se importa desde la app). */
 export const USUARIO_PRUEBA: Usuario = {
@@ -31,3 +31,18 @@ export const PROBLEMA_SESION_EXPIRADA = {
 /** `detail` real de un 400 por JSON inválido (`ManejadorErrores.CUERPO_INVALIDO` del backend). */
 export const CUERPO_INVALIDO =
   'El cuerpo de la petición no es un JSON válido o tiene valores con un tipo incorrecto';
+
+/** F1-06: reglas por defecto de la barbería. */
+export const REGLAS_PRUEBA: ReglasNegocio = {
+  zonaHoraria: 'America/Lima',
+  intervaloInicioMin: 30,
+  margenMin: 10,
+  anticipacionMin: 60,
+  diasMaxAdelante: 30,
+  adelantoMonto: 10,
+  minutosParaPagar: 20,
+  horasParaValidar: 2,
+  horasLimiteCancelar: 24,
+  toleranciaNoAsistioMin: 15,
+  maxCitasActivas: 2,
+};

@@ -1,0 +1,67 @@
+<h2>Horario de atención</h2>
+<p class="descripcion">Un tramo por día, en hora de Lima. Los días cerrados no reciben reservas.</p>
+
+@if (horario.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Cargando el horario" />
+} @else if (mensajeCarga(); as mensaje) {
+  <p class="error" role="alert">{{ mensaje }}</p>
+  <button matButton="outlined" type="button" class="boton-reintentar" (click)="horario.reload()">
+    Reintentar
+  </button>
+} @else if (horario.hasValue()) {
+  <form [formRoot]="formulario" class="formulario">
+    @if (errorServidor(); as mensaje) {
+      <p class="error-servidor" role="alert" tabindex="-1" #mensajeError>{{ mensaje }}</p>
+    }
+
+    <ul class="dias">
+      @for (fila of formulario.dias; track $index) {
+        <li class="dia">
+          <div class="dia-cabecera">
+            <h3 class="dia-nombre">{{ nombres[$index] }}</h3>
+            <mat-slide-toggle
+              [formField]="fila.abierto"
+              [aria-label]="nombres[$index] + ' abierto'"
+            >
+              Abierto
+            </mat-slide-toggle>
+          </div>
+          @if (fila.abierto().value()) {
+            <div class="horas">
+              <mat-form-field>
+                <mat-label>Abre</mat-label>
+                <input matInput type="time" [formField]="fila.abre" />
+                @if (mensajeDelCampo(fila.abre); as mensaje) {
+                  <mat-error>{{ mensaje }}</mat-error>
+                }
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>Cierra</mat-label>
+                <input matInput type="time" [formField]="fila.cierra" />
+                @if (mensajeDelCampo(fila.cierra); as mensaje) {
+                  <mat-error>{{ mensaje }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          } @else {
+            <p class="cerrado">Cerrado todo el día</p>
+          }
+        </li>
+      }
+    </ul>
+
+    <div class="acciones">
+      <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
+        {{ formulario().submitting() ? 'Guardando…' : 'Guardar horario' }}
+      </button>
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="formulario().submitting() || !formulario().dirty()"
+        (click)="descartar()"
+      >
+        Descartar cambios
+      </button>
+    </div>
+  </form>
+}
