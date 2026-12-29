@@ -1,0 +1,36 @@
+<main class="contenedor">
+  <mat-card appearance="outlined" class="tarjeta">
+    <mat-card-header>
+      <mat-card-title><h1>¿Olvidaste tu contraseña?</h1></mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (enviado(); as mensaje) {
+        <p #avisoEnviado class="aviso-exito separado" role="status" tabindex="-1">{{ mensaje }}</p>
+      } @else {
+        <p class="explicacion">
+          Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva.
+        </p>
+        <form [formRoot]="formulario" class="formulario">
+          @if (errorServidor(); as mensaje) {
+            <p class="error-servidor" role="alert">{{ mensaje }}</p>
+          }
+
+          <mat-form-field>
+            <mat-label>Correo</mat-label>
+            <input matInput type="email" autocomplete="email" [formField]="formulario.email" />
+            @if (formulario.email().errors()[0]; as error) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
+            {{ formulario().submitting() ? 'Enviando…' : 'Enviar enlace' }}
+          </button>
+        </form>
+      }
+      <p class="alternativa">
+        <a [routerLink]="rutaLogin">Volver a iniciar sesión</a>
+      </p>
+    </mat-card-content>
+  </mat-card>
+</main>

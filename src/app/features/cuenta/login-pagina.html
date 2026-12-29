@@ -7,6 +7,8 @@
       <form [formRoot]="formulario" class="formulario">
         @if (errorServidor(); as mensaje) {
           <p class="error-servidor" role="alert">{{ mensaje }}</p>
+        } @else if (restablecida()) {
+          <p class="aviso-exito" role="status">{{ mensajeRestablecida }}</p>
         }
 
         <mat-form-field>
@@ -29,6 +31,9 @@
             <mat-error>{{ error.message }}</mat-error>
           }
         </mat-form-field>
+        <p class="enlace-secundario">
+          <a [routerLink]="rutaRecuperar">¿Olvidaste tu contraseña?</a>
+        </p>
 
         <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
           {{ formulario().submitting() ? 'Ingresando…' : 'Ingresar' }}

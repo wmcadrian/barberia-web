@@ -50,3 +50,32 @@ h1 {
   color: var(--mat-sys-error);
   font: var(--mat-sys-body-small);
 }
+
+.aviso-exito {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border-radius: var(--mat-sys-corner-small);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font: var(--mat-sys-body-medium);
+}
+
+.explicacion {
+  margin: 16px 0 0;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.enlace-secundario {
+  margin: 4px 0 0;
+  font: var(--mat-sys-body-medium);
+}
+
+.enlace-secundario a {
+  color: var(--mat-sys-primary);
+}
+
+.aviso-exito.separado,
+.error-servidor.separado {
+  margin-top: 16px;
+}

@@ -13,6 +13,7 @@ import { mensajeMaximoBytes } from '../../core/api/validadores';
 import { CUERPO_INVALIDO, sesionPrueba } from '../../testing/datos-prueba';
 import { SesionService } from '../../core/sesion/sesion-service';
 import { LoginPagina } from './login-pagina';
+import { PARAM_CONTRASENA_RESTABLECIDA } from './rutas-cuenta';
 
 const LOGIN = `${environment.apiUrl}/api/publico/auth/login`;
 
@@ -67,6 +68,25 @@ describe('LoginPagina', () => {
       'a[href="/cuenta/registro"]',
     );
     expect(enlace?.textContent).toContain('Crear cuenta');
+  });
+
+  it('enlaza a la pantalla para recuperar la contraseña', () => {
+    const enlace = (fixture.nativeElement as HTMLElement).querySelector(
+      'a[href="/cuenta/recuperar-contrasena"]',
+    );
+    expect(enlace?.textContent).toContain('¿Olvidaste tu contraseña?');
+  });
+
+  it('no muestra el aviso de contraseña restablecida si no viene el parámetro', () => {
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="status"]')).toBeNull();
+  });
+
+  it('muestra el aviso de éxito al llegar tras restablecer la contraseña', async () => {
+    fixture.componentRef.setInput(PARAM_CONTRASENA_RESTABLECIDA, '1');
+    await fixture.whenStable();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[role="status"]')?.textContent?.trim(),
+    ).toBe('Tu contraseña se cambió. Inicia sesión con tu nueva contraseña.');
   });
 
   it('no envía y muestra errores si los campos están vacíos', async () => {
@@ -183,10 +203,7 @@ describe('LoginPagina', () => {
     await ingresar();
     http
       .expectOne(LOGIN)
-      .flush(
-        { status: 400, detail: CUERPO_INVALIDO },
-        { status: 400, statusText: 'Bad Request' },
-      );
+      .flush({ status: 400, detail: CUERPO_INVALIDO }, { status: 400, statusText: 'Bad Request' });
     await vi.waitFor(() => {
       fixture.detectChanges();
       expect(alerta()).toBe(CUERPO_INVALIDO);

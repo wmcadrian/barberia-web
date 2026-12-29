@@ -2,7 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
-import { LoginPeticion, RegistroPeticion, SesionRespuesta } from '../api/modelos';
+import {
+  LoginPeticion,
+  MensajeRespuesta,
+  RecuperarContrasenaPeticion,
+  RegistroPeticion,
+  RestablecerContrasenaPeticion,
+  SesionRespuesta,
+} from '../api/modelos';
 
 /** Ruta base de los endpoints de autenticación (usan la cookie httpOnly del refresh token). */
 export const RUTA_AUTH = '/api/publico/auth';
@@ -30,5 +37,15 @@ export class AuthApi {
 
   salir(): Observable<void> {
     return this.http.post<void>(`${this.base}/salir`, null);
+  }
+
+  /** F1-05: pide el enlace para restablecer la contraseña. Siempre 202 con el mismo mensaje. */
+  recuperarContrasena(peticion: RecuperarContrasenaPeticion): Observable<MensajeRespuesta> {
+    return this.http.post<MensajeRespuesta>(`${this.base}/recuperar-contrasena`, peticion);
+  }
+
+  /** F1-05: cambia la contraseña con el token del enlace. 204: el backend cierra todas las sesiones. */
+  restablecerContrasena(peticion: RestablecerContrasenaPeticion): Observable<void> {
+    return this.http.post<void>(`${this.base}/restablecer-contrasena`, peticion);
   }
 }

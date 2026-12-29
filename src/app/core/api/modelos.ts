@@ -35,6 +35,22 @@ export interface RegistroPeticion {
   aceptaMarketing: boolean;
 }
 
+/** F1-05: cuerpo de `POST /api/publico/auth/recuperar-contrasena`. */
+export interface RecuperarContrasenaPeticion {
+  email: string;
+}
+
+/** F1-05: cuerpo de `POST /api/publico/auth/restablecer-contrasena` (responde 204). */
+export interface RestablecerContrasenaPeticion {
+  token: string;
+  contrasena: string;
+}
+
+/** Respuesta con solo un mensaje para mostrar al usuario. */
+export interface MensajeRespuesta {
+  mensaje: string;
+}
+
 /** Error de validación de un campo; `campo` es null si el error es de todo el objeto. */
 export interface ErrorCampo {
   campo: string | null;

@@ -11,6 +11,7 @@ import { erroresDelServidor, MENSAJE_REVISA_CAMPOS } from '../../core/api/errore
 import { MAXIMO_BYTES_CONTRASENA, maximoBytes } from '../../core/api/validadores';
 import { SesionService } from '../../core/sesion/sesion-service';
 import { destinoSeguro } from './destino-seguro';
+import { MENSAJE_CONTRASENA_RESTABLECIDA, RUTA_RECUPERAR_CONTRASENA } from './rutas-cuenta';
 
 @Component({
   selector: 'app-login-pagina',
@@ -37,6 +38,15 @@ export class LoginPagina {
 
   /** Ruta a la que volver tras iniciar sesión (query param, lo enlaza el router). */
   readonly returnUrl = input<string>();
+  /**
+   * Query param de éxito: se llega tras restablecer la contraseña (F1-05).
+   * El nombre debe coincidir con `PARAM_CONTRASENA_RESTABLECIDA`; no se puede usar la constante
+   * como `alias` porque Angular exige un literal (NG1010). Lo comprueba `cuenta.routes.spec.ts`.
+   */
+  readonly restablecida = input<string>();
+
+  protected readonly rutaRecuperar = RUTA_RECUPERAR_CONTRASENA;
+  protected readonly mensajeRestablecida = MENSAJE_CONTRASENA_RESTABLECIDA;
 
   protected readonly errorServidor = signal<string | null>(null);
   private readonly modelo = signal({ email: '', contrasena: '' });
