@@ -1,1 +1,33 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+// Tema oscuro base. La paleta y tipografía exactas del prototipo "Oscuro clásico"
+// se ajustan en F1-11 (componentes base).
+html {
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$orange-palette,
+        tertiary: mat.$yellow-palette,
+        theme-type: dark,
+      ),
+      typography: (
+        plain-family: 'Roboto, system-ui, sans-serif',
+        brand-family: 'Roboto, system-ui, sans-serif',
+      ),
+      density: 0,
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}

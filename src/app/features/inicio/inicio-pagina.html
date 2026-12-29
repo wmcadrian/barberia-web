@@ -1,0 +1,28 @@
+<main class="contenedor">
+  <mat-card appearance="outlined" class="tarjeta">
+    <mat-card-header>
+      <mat-card-title><h1>Inicio</h1></mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      @if (yo.isLoading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Cargando tus datos" />
+      } @else if (mensajeError(); as mensaje) {
+        <p class="error" role="alert">{{ mensaje }}</p>
+        <button matButton="outlined" type="button" (click)="yo.reload()">Reintentar</button>
+      } @else if (yo.hasValue()) {
+        <p class="saludo">{{ saludo() }}</p>
+        <dl class="datos">
+          <dt>Correo</dt>
+          <dd>{{ yo.value().email }}</dd>
+          <dt>{{ roles().length > 1 ? 'Roles' : 'Rol' }}</dt>
+          <dd>{{ roles().join(', ') }}</dd>
+        </dl>
+      }
+    </mat-card-content>
+    <mat-card-actions>
+      <button matButton="filled" type="button" [disabled]="saliendo()" (click)="cerrarSesion()">
+        Cerrar sesión
+      </button>
+    </mat-card-actions>
+  </mat-card>
+</main>
