@@ -1,0 +1,93 @@
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 16px;
+}
+
+dt {
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+dd {
+  margin: 0;
+  font: var(--mat-sys-body-medium);
+}
+
+.id {
+  overflow-wrap: anywhere;
+}
+
+.resumen {
+  margin: 0 0 12px;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.campo {
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-small);
+}
+
+.campo.con-cambio {
+  border-color: var(--mat-sys-primary);
+  border-inline-start-width: 4px;
+}
+
+h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font: var(--mat-sys-title-small);
+}
+
+.clave {
+  overflow-wrap: anywhere;
+}
+
+.marca {
+  padding: 0 8px;
+  border-radius: var(--mat-sys-corner-full);
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+  font: var(--mat-sys-label-small);
+}
+
+// Antes y después lado a lado si caben; uno debajo del otro en pantallas angostas.
+.valores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 4px 16px;
+}
+
+.lado-titulo {
+  font: var(--mat-sys-label-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  padding: 2px 4px;
+  font: var(--mat-sys-body-medium);
+  overflow-wrap: anywhere;
+}
+
+.linea-cambio {
+  border-radius: var(--mat-sys-corner-extra-small);
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+
+button {
+  min-height: 48px;
+}

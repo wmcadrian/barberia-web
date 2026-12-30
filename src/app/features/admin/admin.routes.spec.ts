@@ -115,6 +115,37 @@ describe('rutas del admin', () => {
     http.expectOne(`${environment.apiUrl}/api/admin/configuracion/horario`).flush({ dias: [] });
   });
 
+  it('el admin entra a la auditoría', async () => {
+    configurar(true, ['ADMIN']);
+    const harness = await RouterTestingHarness.create();
+    void harness.navigateByUrl('/admin/auditoria?accion=BORRAR');
+    const http = TestBed.inject(HttpTestingController);
+    await vi.waitFor(() => {
+      harness.detectChanges();
+      http.expectOne(`${environment.apiUrl}/api/admin/auditoria/catalogo`).flush({
+        entidades: [],
+        acciones: [],
+        retencionMeses: 12,
+      });
+    });
+    http
+      .expectOne(`${environment.apiUrl}/api/admin/auditoria?accion=BORRAR&pagina=0&tamano=20`)
+      .flush({ contenido: [], pagina: 0, tamano: 20, totalElementos: 0, totalPaginas: 0 });
+    await harness.fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/admin/auditoria?accion=BORRAR');
+    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Auditoría');
+  });
+
+  it.each([['CLIENTE'], ['BARBERO']] as const)(
+    'un %s no entra a la auditoría (va a Inicio)',
+    async (rol) => {
+      configurar(true, [rol]);
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/admin/auditoria');
+      expect(TestBed.inject(Router).url).toBe('/inicio');
+    },
+  );
+
   it('Reglas y Horario avisan al salir con cambios sin guardar', () => {
     const hijos = ADMIN_RUTAS[0].children ?? [];
     const conAviso = hijos.filter((r) => r.canDeactivate?.includes(salirSinGuardarGuard));

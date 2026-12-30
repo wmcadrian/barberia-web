@@ -139,3 +139,79 @@ export interface ConfiguracionPublica {
   horario: DiaHorario[];
   feriados: Feriado[];
 }
+
+// --- F1-07: auditoría ---
+
+/** Respuesta paginada de la API (`?pagina=0&tamano=20`); `pagina` empieza en 0. */
+export interface Pagina<T> {
+  contenido: T[];
+  pagina: number;
+  tamano: number;
+  totalElementos: number;
+  /** 0 si no hay elementos. */
+  totalPaginas: number;
+}
+
+/**
+ * Un registro de `GET /api/admin/auditoria`. `fecha` es un instante ISO-8601 en UTC.
+ * `usuarioId` es null para invitados, el sistema o usuarios borrados. Los valores son el JSON
+ * guardado tal cual (null al crear o borrar): su forma depende de la entidad.
+ */
+export interface RegistroAuditoria {
+  id: number;
+  fecha: string;
+  actor: string;
+  usuarioId: string | null;
+  entidad: string;
+  etiquetaEntidad: string;
+  entidadId: string;
+  /** Código de la acción (p. ej. `CREAR`). Vendrán más: las etiquetas salen del catálogo. */
+  accion: string;
+  etiquetaAccion: string;
+  valorAnterior: unknown;
+  valorNuevo: unknown;
+}
+
+export interface OpcionCatalogo {
+  codigo: string;
+  etiqueta: string;
+}
+
+/**
+ * Un campo de los valores guardados de una entidad auditada. `clave` es el nombre en el JSON (también
+ * los de objetos anidados, p. ej. `diaSemana` dentro de `dias`). `valores`, solo en los enumerables:
+ * valor guardado como texto (`String(valor)`) → etiqueta.
+ */
+export interface CampoAuditoria {
+  clave: string;
+  etiqueta: string;
+  valores?: Record<string, string>;
+}
+
+/** Entidad auditada con las etiquetas de los campos de sus valores, en el orden en que se muestran. */
+export interface EntidadCatalogo extends OpcionCatalogo {
+  campos: CampoAuditoria[];
+}
+
+/**
+ * `GET /api/admin/auditoria/catalogo`: opciones de los filtros, campos de cada entidad (para ver el
+ * detalle con nombres legibles) y meses que se conservan.
+ */
+export interface CatalogoAuditoria {
+  entidades: EntidadCatalogo[];
+  acciones: OpcionCatalogo[];
+  retencionMeses: number;
+}
+
+/**
+ * Filtros de `GET /api/admin/auditoria` que usa la pantalla. Fechas `yyyy-MM-dd` (días de Lima,
+ * ambas inclusive). Un filtro vacío no se envía.
+ */
+export interface FiltroAuditoria {
+  entidad: string;
+  accion: string;
+  desde: string;
+  hasta: string;
+  pagina: number;
+  tamano: number;
+}

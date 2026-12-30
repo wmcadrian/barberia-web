@@ -22,6 +22,7 @@
     <mat-card-actions class="acciones">
       @if (esAdmin()) {
         <a matButton="outlined" routerLink="/admin/configuracion">Configuración del negocio</a>
+        <a matButton="outlined" routerLink="/admin/auditoria">Auditoría</a>
       }
       <button matButton="filled" type="button" [disabled]="saliendo()" (click)="cerrarSesion()">
         Cerrar sesión

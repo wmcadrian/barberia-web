@@ -1,0 +1,100 @@
+.contenedor {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.cabecera,
+.titulo-resultados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+h1 {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+}
+
+h2 {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+}
+
+.cabecera a,
+button {
+  min-height: 48px;
+}
+
+.descripcion,
+.total,
+.vacio {
+  margin: 8px 0 16px;
+  font: var(--mat-sys-body-medium);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.vacio {
+  font: var(--mat-sys-body-large);
+}
+
+// Filtros en una grilla que se acomoda al ancho (una columna en el celular).
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 4px 16px;
+  margin-bottom: 8px;
+}
+
+.acciones {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.error {
+  margin: 0 0 8px;
+  color: var(--mat-sys-error);
+}
+
+.aviso-error {
+  margin-bottom: 16px;
+}
+
+.tabla-contenedor {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+}
+
+.fecha {
+  white-space: nowrap;
+}
+
+.id {
+  overflow-wrap: anywhere;
+  font: var(--mat-sys-body-small);
+}
+
+.detalle {
+  text-align: end;
+  width: 1%;
+  white-space: nowrap;
+}
+
+.resumen {
+  padding-block: 8px;
+}
+
+.resumen span {
+  display: block;
+}
+
+.resumen-principal {
+  font: var(--mat-sys-title-small);
+}

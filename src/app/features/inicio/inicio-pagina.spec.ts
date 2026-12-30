@@ -113,10 +113,16 @@ describe('InicioPagina', () => {
       (a) => a.textContent?.trim() === 'Configuración del negocio',
     );
 
-  it('un cliente no ve el acceso a la configuración del negocio', async () => {
+  const enlaceAuditoria = () =>
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Auditoría',
+    );
+
+  it('un cliente no ve el acceso a la configuración del negocio ni a la auditoría', async () => {
     http.expectOne(`${API}/api/yo`).flush(USUARIO_PRUEBA);
     await fixture.whenStable();
     expect(enlaceConfiguracion()).toBeUndefined();
+    expect(enlaceAuditoria()).toBeUndefined();
   });
 
   it('el admin ve el acceso a la configuración del negocio', async () => {
@@ -129,5 +135,6 @@ describe('InicioPagina', () => {
     await login;
     await fixture.whenStable();
     expect(enlaceConfiguracion()?.getAttribute('href')).toBe('/admin/configuracion');
+    expect(enlaceAuditoria()?.getAttribute('href')).toBe('/admin/auditoria');
   });
 });

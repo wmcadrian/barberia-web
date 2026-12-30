@@ -27,5 +27,11 @@ export const ADMIN_RUTAS: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'reglas' },
     ],
   },
+  {
+    // F1-07: consulta de la auditoría. Filtros y página en los parámetros de la URL.
+    path: 'auditoria',
+    title: 'Auditoría',
+    loadComponent: () => import('./auditoria-pagina').then((m) => m.AuditoriaPagina),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'configuracion' },
 ];

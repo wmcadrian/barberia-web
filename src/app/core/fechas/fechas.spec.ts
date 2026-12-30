@@ -1,7 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { DateAdapter } from '@angular/material/core';
 import { provideAdaptadorFechas } from './adaptador-fechas';
-import { aFechaIso, desdeFechaIso, hoyEn, sumarAnios } from './fechas';
+import {
+  aFechaIso,
+  desdeFechaIso,
+  esFechaIso,
+  fechaHoraEn,
+  hoyEn,
+  sumarAnios,
+  sumarMeses,
+} from './fechas';
 
 describe('fechas', () => {
   it('hoyEn usa la fecha de Lima aunque en UTC ya sea el día siguiente', () => {
@@ -19,6 +27,28 @@ describe('fechas', () => {
     expect(sumarAnios('2026-12-29', 2)).toBe('2028-12-29');
     expect(sumarAnios('2028-02-29', 2)).toBe('2030-02-28');
     expect(sumarAnios('2026-02-28', 2)).toBe('2028-02-28');
+  });
+
+  it('sumarMeses resta o suma meses y ajusta al último día del mes', () => {
+    expect(sumarMeses('2026-12-30', -12)).toBe('2025-12-30');
+    expect(sumarMeses('2027-03-31', -1)).toBe('2027-02-28');
+    expect(sumarMeses('2028-03-31', -1)).toBe('2028-02-29');
+    expect(sumarMeses('2026-01-15', -1)).toBe('2025-12-15');
+    expect(sumarMeses('2026-11-30', 2)).toBe('2027-01-30');
+  });
+
+  it('esFechaIso acepta solo fechas yyyy-MM-dd que existen', () => {
+    expect(esFechaIso('2028-02-29')).toBe(true);
+    expect(esFechaIso('2026-02-29')).toBe(false);
+    expect(esFechaIso('2026-1-05')).toBe(false);
+    expect(esFechaIso('hoy')).toBe(false);
+  });
+
+  it('fechaHoraEn muestra un instante UTC en la hora de Lima (12 h)', () => {
+    const normal = (texto: string) => texto.replace(/\s/g, ' ');
+    // 2027-01-01 03:05 UTC = 2026-12-31 22:05 en Lima.
+    expect(normal(fechaHoraEn('2027-01-01T03:05:09Z'))).toBe('31 dic. 2026, 10:05 p. m.');
+    expect(normal(fechaHoraEn('2027-01-01T03:05:09Z', true))).toBe('31 dic. 2026, 10:05:09 p. m.');
   });
 });
 

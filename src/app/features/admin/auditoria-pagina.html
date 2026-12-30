@@ -1,0 +1,204 @@
+<main class="contenedor">
+  <header class="cabecera">
+    <h1>Auditoría</h1>
+    <a matButton routerLink="/inicio">Volver a Inicio</a>
+  </header>
+  <p class="descripcion">
+    Quién cambió qué y cuándo. Fechas y horas de Lima.
+    @if (retencionMeses(); as meses) {
+      Se conservan los últimos {{ meses }} meses.
+    }
+  </p>
+
+  <section class="filtros" aria-labelledby="titulo-filtros">
+    <h2 id="titulo-filtros" class="cdk-visually-hidden">Filtros</h2>
+    @if (errorCatalogo(); as mensaje) {
+      <div class="aviso-error">
+        <p class="error" role="alert">{{ mensaje }}</p>
+        <button
+          matButton="outlined"
+          type="button"
+          class="boton-reintentar"
+          (click)="catalogo.reload()"
+        >
+          Reintentar
+        </button>
+      </div>
+    }
+    <!-- "Hoy" se recalcula al entrar al formulario y al abrir los calendarios. -->
+    <form [formRoot]="formulario" class="formulario" (focusin)="actualizarHoy()">
+      <mat-form-field>
+        <mat-label>Entidad</mat-label>
+        <mat-select [formField]="formulario.entidad">
+          <mat-option value="">Todas</mat-option>
+          @for (opcion of entidades(); track opcion.codigo) {
+            <mat-option [value]="opcion.codigo">{{ opcion.etiqueta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Acción</mat-label>
+        <mat-select [formField]="formulario.accion">
+          <mat-option value="">Todas</mat-option>
+          @for (opcion of acciones(); track opcion.codigo) {
+            <mat-option [value]="opcion.codigo">{{ opcion.etiqueta }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Desde</mat-label>
+        <input
+          matInput
+          [matDatepicker]="selectorDesde"
+          [min]="minimo()"
+          [max]="maximo()"
+          [formField]="formulario.desde"
+        />
+        <mat-hint>Día/mes/año</mat-hint>
+        <mat-datepicker-toggle matIconSuffix [for]="selectorDesde" />
+        <mat-datepicker #selectorDesde (opened)="actualizarHoy()" />
+        @if (mensajeDelCampo(formulario.desde); as mensaje) {
+          <mat-error>{{ mensaje }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Hasta</mat-label>
+        <input
+          matInput
+          [matDatepicker]="selectorHasta"
+          [min]="minimo()"
+          [max]="maximo()"
+          [formField]="formulario.hasta"
+        />
+        <mat-hint>Día/mes/año</mat-hint>
+        <mat-datepicker-toggle matIconSuffix [for]="selectorHasta" />
+        <mat-datepicker #selectorHasta (opened)="actualizarHoy()" />
+        @if (mensajeDelCampo(formulario.hasta); as mensaje) {
+          <mat-error>{{ mensaje }}</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="acciones">
+        <button matButton="filled" type="submit" (click)="actualizarHoy()">Filtrar</button>
+        <button matButton type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="resultados" aria-labelledby="titulo-resultados">
+    <div class="titulo-resultados">
+      <h2 id="titulo-resultados">Registros</h2>
+      <p class="total" aria-live="polite">{{ totalTexto() }}</p>
+    </div>
+
+    @if (registros.isLoading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Cargando los registros" />
+    }
+
+    @if (errorRegistros(); as mensaje) {
+      <p class="error" role="alert">{{ mensaje }}</p>
+      <div class="acciones">
+        <button
+          matButton="outlined"
+          type="button"
+          class="boton-reintentar"
+          (click)="registros.reload()"
+        >
+          Reintentar
+        </button>
+        @if (hayFiltros()) {
+          <button matButton type="button" (click)="limpiarFiltros()">Limpiar filtros</button>
+        }
+      </div>
+    } @else if (pagina(); as respuesta) {
+      @if (respuesta.totalElementos === 0) {
+        <p class="vacio">
+          {{
+            hayFiltros()
+              ? 'No hay registros con estos filtros.'
+              : 'Todavía no hay registros de auditoría.'
+          }}
+        </p>
+      } @else if (filas().length === 0) {
+        <p class="vacio">No hay registros en esta página.</p>
+        <button matButton="outlined" type="button" (click)="irAPrimeraPagina()">
+          Ir a la primera página
+        </button>
+      } @else {
+        <div class="tabla-contenedor">
+          <table mat-table [dataSource]="filas()" class="tabla">
+            <ng-container matColumnDef="fecha">
+              <th mat-header-cell *matHeaderCellDef>Fecha y hora</th>
+              <td mat-cell *matCellDef="let fila" class="fecha">{{ fila.fechaTexto }}</td>
+            </ng-container>
+            <ng-container matColumnDef="actor">
+              <th mat-header-cell *matHeaderCellDef>Usuario</th>
+              <td mat-cell *matCellDef="let fila">{{ fila.actor }}</td>
+            </ng-container>
+            <ng-container matColumnDef="entidad">
+              <th mat-header-cell *matHeaderCellDef>Entidad</th>
+              <td mat-cell *matCellDef="let fila">{{ fila.etiquetaEntidad }}</td>
+            </ng-container>
+            <ng-container matColumnDef="accion">
+              <th mat-header-cell *matHeaderCellDef>Acción</th>
+              <td mat-cell *matCellDef="let fila">{{ fila.etiquetaAccion }}</td>
+            </ng-container>
+            <ng-container matColumnDef="entidadId">
+              <th mat-header-cell *matHeaderCellDef>Id</th>
+              <td mat-cell *matCellDef="let fila" class="id">{{ fila.entidadId }}</td>
+            </ng-container>
+            <ng-container matColumnDef="resumen">
+              <th mat-header-cell *matHeaderCellDef>Registro</th>
+              <td mat-cell *matCellDef="let fila" class="resumen">
+                <span class="resumen-principal">
+                  {{ fila.etiquetaAccion }} · {{ fila.etiquetaEntidad }}
+                </span>
+                <span>{{ fila.fechaTexto }}</span>
+                <span>{{ fila.actor }}</span>
+                <span class="id">Id: {{ fila.entidadId }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="detalle">
+              <th mat-header-cell *matHeaderCellDef>
+                <span class="cdk-visually-hidden">Detalle</span>
+              </th>
+              <td mat-cell *matCellDef="let fila" class="detalle">
+                <button
+                  matButton
+                  type="button"
+                  [attr.aria-label]="
+                    'Ver cambios: ' +
+                    fila.etiquetaAccion +
+                    ' de ' +
+                    fila.etiquetaEntidad +
+                    ', ' +
+                    fila.fechaTexto
+                  "
+                  (click)="verCambios(fila)"
+                >
+                  Ver cambios
+                </button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columnas()"></tr>
+            <tr mat-row *matRowDef="let fila; columns: columnas()"></tr>
+          </table>
+        </div>
+      }
+      @if (respuesta.totalElementos > 0) {
+        <mat-paginator
+          [length]="respuesta.totalElementos"
+          [pageIndex]="filtro().pagina"
+          [pageSize]="filtro().tamano"
+          [pageSizeOptions]="tamanosPagina"
+          [showFirstLastButtons]="true"
+          aria-label="Páginas de registros"
+          (page)="cambiarPagina($event)"
+        />
+      }
+    }
+  </section>
+</main>
