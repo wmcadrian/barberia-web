@@ -1,5 +1,4 @@
-<h2 mat-dialog-title>{{ registro.etiquetaAccion }} · {{ registro.etiquetaEntidad }}</h2>
-<mat-dialog-content>
+<app-hoja-modal ancha [titulo]="registro.etiquetaAccion + ' · ' + registro.etiquetaEntidad">
   <dl class="datos">
     <div>
       <dt>Fecha</dt>
@@ -27,7 +26,7 @@
       <h3>
         <span class="clave">{{ campo.etiqueta }}</span>
         @if (campo.cambio) {
-          <span class="marca">Cambió</span>
+          <app-etiqueta-estado texto="Cambió" tono="dorado" />
         }
       </h3>
       <div class="valores">
@@ -64,7 +63,5 @@
       </div>
     </section>
   }
-</mat-dialog-content>
-<mat-dialog-actions align="end">
-  <button matButton="filled" type="button" mat-dialog-close>Cerrar</button>
-</mat-dialog-actions>
+  <button accion matButton appBoton type="button" mat-dialog-close>Cerrar</button>
+</app-hoja-modal>

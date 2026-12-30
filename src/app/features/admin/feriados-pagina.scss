@@ -27,16 +27,18 @@ h3:focus-visible {
   white-space: nowrap;
 }
 
-.tabla button {
-  min-height: 48px;
-}
-
 .vacio {
   margin: 0;
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-body-large);
 }
 
-.fecha {
-  white-space: nowrap;
+.tabla th {
+  padding-inline: 8px;
+}
+
+// La fecha y la descripción pueden partirse: la tabla cabe en 360px.
+.tabla td {
+  padding: 8px;
+  overflow-wrap: anywhere;
 }

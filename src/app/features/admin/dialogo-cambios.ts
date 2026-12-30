@@ -1,14 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import {
-  MAT_DIALOG_DATA,
-  MatDialogActions,
-  MatDialogClose,
-  MatDialogContent,
-  MatDialogTitle,
-} from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogClose } from '@angular/material/dialog';
 import { CampoAuditoria, RegistroAuditoria } from '../../core/api/modelos';
 import { fechaHoraEn } from '../../core/fechas/fechas';
+import { Boton } from '../../shared/boton/boton';
+import { EtiquetaEstado } from '../../shared/etiqueta-estado/etiqueta-estado';
+import { HojaModal } from '../../shared/hoja-modal/hoja-modal';
 import { compararValores, etiquetasDe, LineaValor } from './cambios-auditoria';
 
 /** Datos del diálogo: el registro y los campos de su entidad en el catálogo (`null` sin catálogo). */
@@ -26,7 +23,7 @@ export interface DatosDialogoCambios {
  */
 @Component({
   selector: 'app-dialogo-cambios',
-  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose, MatButton],
+  imports: [HojaModal, EtiquetaEstado, MatDialogClose, MatButton, Boton],
   templateUrl: './dialogo-cambios.html',
   styleUrl: './dialogo-cambios.scss',
 })

@@ -11,7 +11,7 @@
 
 h1 {
   margin: 0;
-  font: var(--mat-sys-headline-small);
+  font: var(--mat-sys-headline-large);
 }
 
 .datos {
@@ -34,13 +34,9 @@ h1 {
 }
 
 .acciones {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-mat-card-actions button,
-mat-card-actions a {
-  min-height: 48px;
 }
 
 .saludo {

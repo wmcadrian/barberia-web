@@ -18,13 +18,34 @@ description: Cómo construir la interfaz de barberia-web con Angular Material y 
 - Personalizar componentes con las APIs de overrides de Material (`mat.button-overrides(...)`),
   no sobrescribiendo clases internas `.mdc-*`.
 
+- Lo que Material no tiene está en variables propias de `styles.scss`: `--app-exito`, `--app-velo`,
+  `--app-peligro-texto` (texto rojo sobre fondo teñido) y `--app-borde-campo` (los demás bordes, `outline`).
+- Textos: `headline-large` título de página, `title-large` subtítulo, `title-medium` título de tarjeta,
+  `body-medium` texto base, `body-small` texto pequeño (`font: var(--mat-sys-...)`).
+
+## Piezas base (`src/app/shared`)
+Usar siempre estas piezas; no repetir sus estilos en las páginas. Las clases `app-*` las ponen las
+directivas (estilos en `src/estilos/_piezas.scss`).
+
+| Pieza | Uso |
+|---|---|
+| Botón | `<button matButton appBoton>` (primario), `appBoton="secundario"`, `"peligro"`, `"neutro"`; acción menor: solo `matButton` |
+| Campo | `<mat-form-field appCampo>` con `mat-label`, control, `mat-hint` y `mat-error` |
+| Tarjeta | `<mat-card appTarjeta>`; para elegir: `seleccionable [seleccionada]="..." (elegida)="..."` |
+| Horario | `<app-selector-hora [grupos]="grupos()" [(elegida)]="hora" />` (recibe la disponibilidad ya calculada) |
+| Hoja modal | `<app-hoja-modal titulo="...">` como raíz del componente que abre `MatDialog`; botones con el atributo `accion`, primero la acción y luego volver |
+| Confirmación | `dialog.open(DialogoConfirmacion, { data })`; `peligro: true` si borra o no se puede deshacer |
+| Etiqueta de estado | `<app-etiqueta-estado texto="Confirmada" tono="dorado" />` (`dorado`, `exito`, `neutro`, `peligro`) |
+
+Cada directiva se agrega a los `imports` junto con el componente de Material que acompaña.
+
 ## Componentes habituales
 | Necesidad | Componente |
 |---|---|
-| Formularios | `mat-form-field` + `matInput`, `mat-select`, `mat-checkbox` |
+| Formularios | `mat-form-field appCampo` + `matInput`, `mat-select`, `mat-checkbox` |
 | Fecha de la cita | `mat-datepicker` (lunes como inicio de semana, locale `es-PE`) |
-| Horarios disponibles | `mat-chip-listbox` o botones en grilla |
-| Confirmaciones | `MatDialog` |
+| Horarios disponibles | `app-selector-hora` |
+| Confirmaciones | `DialogoConfirmacion` (`MatDialog` + `app-hoja-modal`) |
 | Avisos breves | `MatSnackBar` (éxito y errores de la API) |
 | Listas del admin | `mat-table` con `mat-paginator` y `mat-sort` |
 | Navegación | `mat-toolbar` + `mat-sidenav` (admin y barbero) |

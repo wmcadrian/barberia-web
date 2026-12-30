@@ -35,6 +35,8 @@ import {
 } from '../../core/api/errores-formulario';
 import { DiaHorario, DiaSemana, HorarioSemanal } from '../../core/api/modelos';
 import { Avisos } from '../../core/avisos/avisos';
+import { Boton } from '../../shared/boton/boton';
+import { Campo } from '../../shared/campo/campo';
 import { ConfiguracionApi } from './configuracion-api';
 import { mensajeDelCampo } from './mensajes-campo';
 import { ConCambiosSinGuardar } from './salir-sin-guardar';
@@ -95,6 +97,8 @@ function mensajeSinCampo(campo: string | null, mensaje: string): string | undefi
 @Component({
   selector: 'app-horario-pagina',
   imports: [
+    Boton,
+    Campo,
     FormRoot,
     FormField,
     MatFormField,

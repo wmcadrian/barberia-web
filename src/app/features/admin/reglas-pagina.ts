@@ -41,6 +41,8 @@ import {
 } from '../../core/api/errores-formulario';
 import { ReglasNegocio, ReglasNegocioPeticion } from '../../core/api/modelos';
 import { Avisos } from '../../core/avisos/avisos';
+import { Boton } from '../../shared/boton/boton';
+import { Campo } from '../../shared/campo/campo';
 import { ConfiguracionApi } from './configuracion-api';
 import { mensajeDelCampo } from './mensajes-campo';
 import { ConCambiosSinGuardar } from './salir-sin-guardar';
@@ -116,6 +118,8 @@ export function tieneHastaDosDecimales(valor: number): boolean {
 @Component({
   selector: 'app-reglas-pagina',
   imports: [
+    Boton,
+    Campo,
     FormRoot,
     FormField,
     MatFormField,

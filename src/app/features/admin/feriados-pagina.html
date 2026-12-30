@@ -11,7 +11,7 @@
       <p class="error-servidor" role="alert">{{ mensaje }}</p>
     }
 
-    <mat-form-field>
+    <mat-form-field appCampo>
       <mat-label>Fecha</mat-label>
       <input
         matInput
@@ -28,7 +28,7 @@
       }
     </mat-form-field>
 
-    <mat-form-field>
+    <mat-form-field appCampo>
       <mat-label>Descripción</mat-label>
       <input matInput [formField]="formulario.descripcion" />
       <mat-hint>Por ejemplo: Año Nuevo</mat-hint>
@@ -42,7 +42,8 @@
 
     <div class="acciones">
       <button
-        matButton="filled"
+        matButton
+        appBoton
         type="submit"
         [disabled]="formulario().submitting()"
         (click)="actualizarHoy()"
@@ -64,7 +65,7 @@
     <mat-progress-bar mode="indeterminate" aria-label="Cargando los feriados" />
   } @else if (mensajeCarga(); as mensaje) {
     <p class="error" role="alert">{{ mensaje }}</p>
-    <button matButton="outlined" type="button" class="boton-reintentar" (click)="feriados.reload()">
+    <button matButton appBoton="secundario" type="button" (click)="feriados.reload()">
       Reintentar
     </button>
   } @else if (feriados.hasValue()) {

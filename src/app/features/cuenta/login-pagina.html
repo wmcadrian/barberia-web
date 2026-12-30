@@ -1,47 +1,41 @@
 <main class="contenedor">
-  <mat-card appearance="outlined" class="tarjeta">
-    <mat-card-header>
-      <mat-card-title><h1>Iniciar sesión</h1></mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <form [formRoot]="formulario" class="formulario">
-        @if (errorServidor(); as mensaje) {
-          <p class="error-servidor" role="alert">{{ mensaje }}</p>
-        } @else if (restablecida()) {
-          <p class="aviso-exito" role="status">{{ mensajeRestablecida }}</p>
+  <mat-card appTarjeta class="tarjeta">
+    <h1>Iniciar sesión</h1>
+    <form [formRoot]="formulario" class="formulario">
+      @if (errorServidor(); as mensaje) {
+        <p class="error-servidor" role="alert">{{ mensaje }}</p>
+      } @else if (restablecida()) {
+        <p class="aviso-exito" role="status">{{ mensajeRestablecida }}</p>
+      }
+
+      <mat-form-field appCampo>
+        <mat-label>Correo</mat-label>
+        <input matInput type="email" autocomplete="email" [formField]="formulario.email" />
+        @if (formulario.email().errors()[0]; as error) {
+          <mat-error>{{ error.message }}</mat-error>
         }
+      </mat-form-field>
 
-        <mat-form-field>
-          <mat-label>Correo</mat-label>
-          <input matInput type="email" autocomplete="email" [formField]="formulario.email" />
-          @if (formulario.email().errors()[0]; as error) {
-            <mat-error>{{ error.message }}</mat-error>
-          }
-        </mat-form-field>
-
-        <mat-form-field>
-          <mat-label>Contraseña</mat-label>
-          <input
-            matInput
-            type="password"
-            autocomplete="current-password"
-            [formField]="formulario.contrasena"
-          />
-          @if (formulario.contrasena().errors()[0]; as error) {
-            <mat-error>{{ error.message }}</mat-error>
-          }
-        </mat-form-field>
-        <p class="enlace-secundario">
-          <a [routerLink]="rutaRecuperar">¿Olvidaste tu contraseña?</a>
-        </p>
-
-        <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
-          {{ formulario().submitting() ? 'Ingresando…' : 'Ingresar' }}
-        </button>
-      </form>
-      <p class="alternativa">
-        ¿No tienes cuenta? <a routerLink="/cuenta/registro">Crear cuenta</a>
+      <mat-form-field appCampo>
+        <mat-label>Contraseña</mat-label>
+        <input
+          matInput
+          type="password"
+          autocomplete="current-password"
+          [formField]="formulario.contrasena"
+        />
+        @if (formulario.contrasena().errors()[0]; as error) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      </mat-form-field>
+      <p class="enlace-secundario">
+        <a [routerLink]="rutaRecuperar">¿Olvidaste tu contraseña?</a>
       </p>
-    </mat-card-content>
+
+      <button matButton appBoton type="submit" [disabled]="formulario().submitting()">
+        {{ formulario().submitting() ? 'Ingresando…' : 'Ingresar' }}
+      </button>
+    </form>
+    <p class="alternativa">¿No tienes cuenta? <a routerLink="/cuenta/registro">Crear cuenta</a></p>
   </mat-card>
 </main>

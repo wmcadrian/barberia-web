@@ -1,7 +1,7 @@
 import { Component, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { email, form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
+import { MatCard } from '@angular/material/card';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { RouterLink } from '@angular/router';
@@ -10,6 +10,9 @@ import { mensajeDeError } from '../../core/api/errores';
 import { erroresDelServidor, MENSAJE_REVISA_CAMPOS } from '../../core/api/errores-formulario';
 import { AuthApi } from '../../core/sesion/auth-api';
 import { RUTA_LOGIN } from '../../core/sesion/sesion-service';
+import { Boton } from '../../shared/boton/boton';
+import { Campo } from '../../shared/campo/campo';
+import { Tarjeta } from '../../shared/tarjeta/tarjeta';
 
 /**
  * F1-05: pide el enlace para restablecer la contraseña. Es el mismo flujo para clientes,
@@ -19,12 +22,12 @@ import { RUTA_LOGIN } from '../../core/sesion/sesion-service';
 @Component({
   selector: 'app-recuperar-contrasena-pagina',
   imports: [
+    Boton,
+    Campo,
+    Tarjeta,
     FormRoot,
     FormField,
     MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
     MatFormField,
     MatLabel,
     MatInput,

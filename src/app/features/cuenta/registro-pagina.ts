@@ -11,7 +11,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
+import { MatCard } from '@angular/material/card';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -21,6 +21,9 @@ import { mensajeDeError } from '../../core/api/errores';
 import { erroresDelServidor, MENSAJE_REVISA_CAMPOS } from '../../core/api/errores-formulario';
 import { MAXIMO_BYTES_CONTRASENA, maximoBytes } from '../../core/api/validadores';
 import { RUTA_INICIO, SesionService } from '../../core/sesion/sesion-service';
+import { Boton } from '../../shared/boton/boton';
+import { Campo } from '../../shared/campo/campo';
+import { Tarjeta } from '../../shared/tarjeta/tarjeta';
 
 /** Celular peruano: 9 dígitos que empiezan con 9 (misma regla que el backend). */
 export const PATRON_CELULAR = /^9\d{8}$/;
@@ -36,12 +39,12 @@ function hoyIso(): string {
 @Component({
   selector: 'app-registro-pagina',
   imports: [
+    Boton,
+    Campo,
+    Tarjeta,
     FormRoot,
     FormField,
     MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
     MatFormField,
     MatLabel,
     MatHint,

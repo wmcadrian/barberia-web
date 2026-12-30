@@ -4,7 +4,7 @@
   <mat-progress-bar mode="indeterminate" aria-label="Cargando las reglas" />
 } @else if (mensajeCarga(); as mensaje) {
   <p class="error" role="alert">{{ mensaje }}</p>
-  <button matButton="outlined" type="button" class="boton-reintentar" (click)="reglas.reload()">
+  <button matButton appBoton="secundario" type="button" (click)="reglas.reload()">
     Reintentar
   </button>
 } @else if (reglas.hasValue()) {
@@ -20,7 +20,7 @@
     <fieldset>
       <legend>Reservas</legend>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Intervalo entre inicios de cita</mat-label>
         <mat-select [formField]="formulario.intervaloInicioMin">
           @for (minutos of intervalos; track minutos) {
@@ -33,7 +33,7 @@
         }
       </mat-form-field>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Margen entre citas</mat-label>
         <input matInput type="number" inputmode="numeric" [formField]="formulario.margenMin" />
         <span matTextSuffix>min</span>
@@ -43,7 +43,7 @@
         }
       </mat-form-field>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Anticipación mínima para reservar</mat-label>
         <input
           matInput
@@ -58,7 +58,7 @@
         }
       </mat-form-field>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Reservar como máximo con</mat-label>
         <input
           matInput
@@ -73,7 +73,7 @@
         }
       </mat-form-field>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Máximo de citas activas por cliente</mat-label>
         <input
           matInput
@@ -92,7 +92,7 @@
     <fieldset>
       <legend>Pago del adelanto</legend>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Monto del adelanto</mat-label>
         <span matTextPrefix>S/&nbsp;</span>
         <input
@@ -108,7 +108,7 @@
         }
       </mat-form-field>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Tiempo del cliente para pagar</mat-label>
         <input
           matInput
@@ -123,7 +123,7 @@
         }
       </mat-form-field>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Tiempo para validar el pago</mat-label>
         <input
           matInput
@@ -142,7 +142,7 @@
     <fieldset>
       <legend>Cancelación y asistencia</legend>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Cancelar hasta</mat-label>
         <input
           matInput
@@ -157,7 +157,7 @@
         }
       </mat-form-field>
 
-      <mat-form-field>
+      <mat-form-field appCampo>
         <mat-label>Tolerancia antes de marcar "no asistió"</mat-label>
         <input
           matInput
@@ -174,11 +174,12 @@
     </fieldset>
 
     <div class="acciones">
-      <button matButton="filled" type="submit" [disabled]="formulario().submitting()">
+      <button matButton appBoton type="submit" [disabled]="formulario().submitting()">
         {{ formulario().submitting() ? 'Guardando…' : 'Guardar reglas' }}
       </button>
       <button
-        matButton="outlined"
+        matButton
+        appBoton="secundario"
         type="button"
         [disabled]="formulario().submitting() || !formulario().dirty()"
         (click)="descartar()"

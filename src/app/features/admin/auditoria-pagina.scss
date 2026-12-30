@@ -15,17 +15,12 @@
 
 h1 {
   margin: 0;
-  font: var(--mat-sys-headline-small);
+  font: var(--mat-sys-headline-large);
 }
 
 h2 {
   margin: 0;
   font: var(--mat-sys-title-large);
-}
-
-.cabecera a,
-button {
-  min-height: 48px;
 }
 
 .descripcion,
@@ -44,8 +39,8 @@ button {
 .formulario {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 4px 16px;
-  margin-bottom: 8px;
+  gap: 14px 16px;
+  margin-bottom: 24px;
 }
 
 .acciones {
@@ -89,6 +84,7 @@ button {
 
 .resumen {
   padding-block: 8px;
+  overflow-wrap: anywhere;
 }
 
 .resumen span {

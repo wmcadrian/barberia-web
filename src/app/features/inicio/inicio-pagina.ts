@@ -1,13 +1,7 @@
 import { HttpContext, httpResource } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
-import {
-  MatCard,
-  MatCardActions,
-  MatCardContent,
-  MatCardHeader,
-  MatCardTitle,
-} from '@angular/material/card';
+import { MatCard } from '@angular/material/card';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 import { environment } from '../../../environments/environment';
@@ -15,6 +9,8 @@ import { mensajeDeError } from '../../core/api/errores';
 import { Rol, Usuario } from '../../core/api/modelos';
 import { ERROR_EN_PAGINA } from '../../core/sesion/autenticacion-interceptor';
 import { SesionService } from '../../core/sesion/sesion-service';
+import { Boton } from '../../shared/boton/boton';
+import { Tarjeta } from '../../shared/tarjeta/tarjeta';
 
 const NOMBRES_ROL: Record<Rol, string> = {
   CLIENTE: 'Cliente',
@@ -25,16 +21,7 @@ const NOMBRES_ROL: Record<Rol, string> = {
 /** Página protegida tras iniciar sesión: muestra los datos de `GET /api/yo`. */
 @Component({
   selector: 'app-inicio-pagina',
-  imports: [
-    MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
-    MatCardActions,
-    MatButton,
-    MatProgressBar,
-    RouterLink,
-  ],
+  imports: [Boton, Tarjeta, MatCard, MatButton, MatProgressBar, RouterLink],
   templateUrl: './inicio-pagina.html',
   styleUrl: './inicio-pagina.scss',
 })

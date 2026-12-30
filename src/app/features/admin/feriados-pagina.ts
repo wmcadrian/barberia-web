@@ -52,6 +52,8 @@ import {
   DatosConfirmacion,
   DialogoConfirmacion,
 } from '../../shared/dialogo-confirmacion/dialogo-confirmacion';
+import { Boton } from '../../shared/boton/boton';
+import { Campo } from '../../shared/campo/campo';
 import { ConfiguracionApi } from './configuracion-api';
 import { mensajeDelCampo } from './mensajes-campo';
 
@@ -73,6 +75,8 @@ export interface FilaFeriado extends Feriado {
 @Component({
   selector: 'app-feriados-pagina',
   imports: [
+    Boton,
+    Campo,
     FormRoot,
     FormField,
     MatFormField,
@@ -203,6 +207,7 @@ export class FeriadosPagina {
       titulo: 'Borrar feriado',
       mensaje: `¿Borrar el feriado del ${feriado.fechaLarga} (${feriado.descripcion})? Ese día volverá a seguir el horario semanal.`,
       confirmar: 'Borrar',
+      peligro: true,
     };
     this.dialogo
       .open<DialogoConfirmacion, DatosConfirmacion, boolean>(DialogoConfirmacion, { data: datos })

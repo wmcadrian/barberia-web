@@ -18,16 +18,17 @@ h2 {
 .formulario {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 14px;
 }
 
 fieldset {
+  min-width: 0; // Por defecto crece con su contenido y se saldría en 360px.
   margin: 0 0 16px;
   padding: 0;
   border: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 14px;
 }
 
 legend {
@@ -42,11 +43,6 @@ legend {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 8px;
-}
-
-.acciones button,
-.boton-reintentar {
-  min-height: 48px;
 }
 
 .error-servidor {

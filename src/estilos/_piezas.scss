@@ -1,0 +1,304 @@
+@use 'sass:math';
+@use '@angular/material' as mat;
+
+// Estilo de las piezas base que se apoyan en componentes de Material (F1-11). Se usan con las
+// directivas de `src/app/shared`, que agregan las clases `app-*`; no usar las clases a mano.
+
+$movil: 'max-width: 599.98px'; // mismo corte que MatDialog
+
+/// Ajustes de los componentes de Material para toda la app.
+@mixin tokens {
+  $texto-boton: 0.9375rem;
+  @include mat.button-overrides(
+    (
+      filled-container-height: 48px,
+      filled-container-shape: 10px,
+      filled-label-text-size: $texto-boton,
+      filled-label-text-weight: 600,
+      // Deshabilitado: mismos colores; la opacidad la pone `.app-boton`.
+      filled-disabled-container-color: var(--mat-sys-primary),
+      filled-disabled-label-text-color: var(--mat-sys-on-primary),
+      outlined-container-height: 48px,
+      outlined-container-shape: 10px,
+      outlined-label-text-size: $texto-boton,
+      outlined-label-text-weight: 600,
+      outlined-outline-color: var(--mat-sys-primary),
+      outlined-disabled-outline-color: var(--mat-sys-primary),
+      outlined-disabled-label-text-color: var(--mat-sys-primary),
+      text-container-height: 48px,
+      text-container-shape: 10px,
+      text-label-text-size: $texto-boton,
+      text-label-text-weight: 600,
+    )
+  );
+  @include mat.card-overrides(
+    (
+      outlined-container-color: var(--mat-sys-surface-container),
+      outlined-container-shape: 12px,
+    )
+  );
+  // Campos con el aspecto por defecto de Material (el selector del paginador).
+  @include mat.form-field-overrides(
+    (
+      outlined-outline-color: var(--app-borde-campo),
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-color: var(--mat-sys-surface-container),
+      // Borde de 1px (Material no tiene un token de borde para el diálogo).
+      container-elevation-shadow: 0 0 0 1px var(--mat-sys-outline),
+      container-shape: 16px,
+      headline-padding: 6px 28px 12px,
+      content-padding: 0 28px 4px,
+      with-actions-content-padding: 0 28px 4px,
+      actions-padding: 16px 28px 26px,
+    )
+  );
+  // Más compactas que el texto normal: las tres de configuración caben en 360px sin flechas.
+  @include mat.tabs-overrides(
+    (
+      label-text-size: 0.875rem,
+      label-text-weight: 500,
+    )
+  );
+  @include mat.slide-toggle-overrides(
+    (
+      unselected-handle-color: var(--mat-sys-on-surface-variant),
+      unselected-hover-handle-color: var(--mat-sys-on-surface-variant),
+      unselected-focus-handle-color: var(--mat-sys-on-surface-variant),
+      unselected-pressed-handle-color: var(--mat-sys-on-surface-variant),
+      track-outline-color: var(--mat-sys-on-surface-variant),
+    )
+  );
+}
+
+/// Clases que agregan las directivas `appBoton`, `appCampo` y `appTarjeta` y la hoja modal.
+@mixin clases {
+  @include _boton;
+  @include _campo;
+  @include _tarjeta;
+  @include _hoja-modal;
+
+  // El calendario tiene alto fijo: con botones de 48px se cortaría la última semana.
+  mat-calendar {
+    @include mat.button-overrides(
+      (
+        text-container-height: 40px,
+      )
+    );
+  }
+}
+
+@mixin _boton {
+  .app-boton:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.35;
+  }
+
+  .app-boton-peligro {
+    @include mat.button-overrides(
+      (
+        filled-container-color: var(--mat-sys-error),
+        filled-label-text-color: var(--mat-sys-on-error),
+        filled-state-layer-color: var(--mat-sys-on-error),
+        filled-disabled-container-color: var(--mat-sys-error),
+        filled-disabled-label-text-color: var(--mat-sys-on-error),
+      )
+    );
+  }
+
+  .app-boton.app-boton-neutro {
+    background-color: var(--mat-sys-surface-container);
+    @include mat.button-overrides(
+      (
+        outlined-label-text-color: var(--mat-sys-on-surface),
+        outlined-outline-color: var(--mat-sys-outline),
+        outlined-state-layer-color: var(--mat-sys-on-surface),
+        outlined-disabled-label-text-color: var(--mat-sys-on-surface),
+        outlined-disabled-outline-color: var(--mat-sys-outline),
+      )
+    );
+  }
+
+  @media (#{$movil}) {
+    .app-boton {
+      width: 100%;
+    }
+  }
+}
+
+// Etiqueta encima de la caja. Se logra solo con tokens: el contenedor de Material es
+// transparente y reserva arriba el alto de la etiqueta; la caja la dibuja el `::before`.
+@mixin _campo {
+  $alto-etiqueta: 22px;
+
+  // Grilla de dos filas: caja con su etiqueta, y ayudas o errores. Clase repetida para ganarle al
+  // `display` de Material, que carga después.
+  .app-campo.app-campo {
+    position: relative;
+    display: inline-grid;
+    grid-template: auto auto / minmax(0, 1fr);
+    @include mat.form-field-overrides(
+      (
+        // La etiqueta flotante se ubica a la mitad de este alto; el real lo dan los rellenos.
+        container-height: 40px,
+        filled-with-label-container-padding-top: $alto-etiqueta + 12px,
+        filled-with-label-container-padding-bottom: 12px,
+        container-text-line-height: 24px,
+        filled-container-color: transparent,
+        filled-disabled-container-color: transparent,
+        filled-active-indicator-height: 0,
+        filled-focus-active-indicator-height: 0,
+        hover-state-layer-opacity: 0,
+        // Material reduce la etiqueta flotante a 0.75: 13px / 0.75.
+        filled-label-text-size: calc(0.8125rem / 0.75),
+        filled-label-text-weight: 500,
+        filled-focus-label-text-color: var(--mat-sys-on-surface-variant),
+        filled-error-hover-label-text-color: var(--mat-sys-error),
+        error-hover-trailing-icon-color: var(--mat-sys-error),
+      )
+    );
+    @include mat.select-overrides(
+      (
+        arrow-transform: none,
+      )
+    );
+
+    &::before {
+      content: '';
+      // Ocupa la primera fila: crece con el control (48px con una línea, más con un textarea).
+      position: absolute;
+      grid-area: 1 / 1 / 2 / 2;
+      inset: $alto-etiqueta 0 0;
+      border: 1px solid var(--app-borde-campo);
+      border-radius: 10px;
+      background: var(--mat-sys-surface-container);
+    }
+
+    // `:where` no suma peso: el orden decide y el error, al final, gana a hover y foco.
+    &:where(:hover)::before {
+      border-color: var(--mat-sys-on-surface-variant);
+    }
+
+    &:where(:focus-within)::before {
+      border-color: var(--mat-sys-primary);
+      border-width: 2px;
+    }
+
+    // Material solo pone el `mat-error` en la página cuando el campo muestra su error.
+    // Con foco conserva el grosor de 2px, en rojo.
+    &:has(mat-error)::before {
+      border-color: var(--mat-sys-error);
+    }
+
+    mat-hint {
+      color: var(--mat-sys-on-surface-variant);
+    }
+
+    [matTextSuffix] {
+      white-space: nowrap;
+    }
+
+    // El prefijo (un símbolo corto, como "S/") va fuera del flujo para que la etiqueta quede
+    // alineada con la caja; el campo le deja el espacio.
+    [matTextPrefix] {
+      position: absolute;
+      top: $alto-etiqueta + 12px;
+      left: 16px;
+    }
+
+    &:has([matTextPrefix]) input {
+      padding-inline-start: 1.5rem;
+    }
+
+    // Los iconos se centran en la caja, no en caja + etiqueta.
+    :is([matIconPrefix], [matIconSuffix]) {
+      position: relative;
+      top: math.div($alto-etiqueta, 2);
+    }
+  }
+}
+
+@mixin _tarjeta {
+  .app-tarjeta {
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .app-tarjeta-seleccionable {
+    min-height: 48px;
+    box-sizing: border-box;
+    cursor: pointer;
+  }
+
+  .app-tarjeta-seleccionada {
+    // El borde crece 1px: se descuenta del relleno para que el contenido no se mueva.
+    padding: 13px 15px;
+    @include mat.card-overrides(
+      (
+        outlined-container-color: color-mix(
+            in srgb,
+            var(--mat-sys-primary) 8%,
+            var(--mat-sys-surface-container)
+          ),
+        outlined-outline-color: var(--mat-sys-primary),
+        outlined-outline-width: 2px,
+      )
+    );
+  }
+}
+
+@mixin _hoja-modal {
+  .cdk-overlay-container .cdk-overlay-dark-backdrop {
+    background: var(--app-velo);
+  }
+
+  // Clases que `HojaModal` agrega al panel del diálogo que la contiene.
+  .app-hoja-modal {
+    width: min(560px, 100vw - 32px);
+    max-height: 100%;
+  }
+
+  .app-hoja-modal-ancha {
+    width: min(720px, 100vw - 32px);
+    @include mat.dialog-overrides(
+      (
+        container-max-width: 720px,
+      )
+    );
+  }
+
+  // Una columna por acción en escritorio; apiladas en móvil.
+  .app-hoja-modal .app-hoja-acciones {
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 12px;
+
+    // La separación la da la grilla, no el margen entre botones de Material.
+    .app-boton.app-boton {
+      margin: 0;
+    }
+  }
+
+  @media (#{$movil}) {
+    .app-hoja-modal {
+      align-self: flex-end;
+      width: 100%;
+      @include mat.dialog-overrides(
+        (
+          container-small-max-width: 100%,
+          container-elevation-shadow: none,
+          container-shape: 20px 20px 0 0,
+          headline-padding: 6px 24px 12px,
+          with-actions-content-padding: 0 24px 4px,
+          actions-padding: 12px 24px 30px,
+        )
+      );
+    }
+
+    .app-hoja-modal .app-hoja-acciones {
+      grid-auto-flow: row;
+    }
+  }
+}

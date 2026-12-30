@@ -264,6 +264,8 @@ describe('FeriadosPagina', () => {
     expect(await dialogo.getTitleText()).toBe('Borrar feriado');
     expect(await dialogo.getContentText()).toContain('miércoles, 28 de julio de 2027');
     expect(await dialogo.getContentText()).toContain('Fiestas Patrias');
+    const borrar = await dialogo.getHarness(MatButtonHarness.with({ text: 'Borrar' }));
+    expect(await (await borrar.host()).hasClass('app-boton-peligro')).toBe(true);
     // El foco inicial va a Cancelar (cdkFocusInitial); jsdom no tiene layout para enfocarlo de verdad.
     expect(
       document.querySelector('mat-dialog-container [cdkFocusInitial]')?.textContent?.trim(),

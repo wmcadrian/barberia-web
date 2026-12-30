@@ -11,7 +11,7 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
+import { MatCard } from '@angular/material/card';
 import { MatError, MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -21,6 +21,9 @@ import { erroresDelServidor, MENSAJE_REVISA_CAMPOS } from '../../core/api/errore
 import { MAXIMO_BYTES_CONTRASENA, maximoBytes } from '../../core/api/validadores';
 import { AuthApi } from '../../core/sesion/auth-api';
 import { RUTA_LOGIN, SesionService } from '../../core/sesion/sesion-service';
+import { Boton } from '../../shared/boton/boton';
+import { Campo } from '../../shared/campo/campo';
+import { Tarjeta } from '../../shared/tarjeta/tarjeta';
 import { PARAM_CONTRASENA_RESTABLECIDA, RUTA_RECUPERAR_CONTRASENA } from './rutas-cuenta';
 
 /** Mismo texto que el backend cuando el token no sirve; también se usa si el enlace no trae token. */
@@ -50,12 +53,12 @@ export function tokenDelFragmento(fragmento: string | null | undefined): string 
 @Component({
   selector: 'app-restablecer-contrasena-pagina',
   imports: [
+    Boton,
+    Campo,
+    Tarjeta,
     FormRoot,
     FormField,
     MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
     MatFormField,
     MatLabel,
     MatHint,

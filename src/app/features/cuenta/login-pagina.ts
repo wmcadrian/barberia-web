@@ -1,7 +1,7 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { email, form, FormField, FormRoot, maxLength, required } from '@angular/forms/signals';
 import { MatButton } from '@angular/material/button';
-import { MatCard, MatCardContent, MatCardHeader, MatCardTitle } from '@angular/material/card';
+import { MatCard } from '@angular/material/card';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
@@ -10,18 +10,21 @@ import { mensajeDeError } from '../../core/api/errores';
 import { erroresDelServidor, MENSAJE_REVISA_CAMPOS } from '../../core/api/errores-formulario';
 import { MAXIMO_BYTES_CONTRASENA, maximoBytes } from '../../core/api/validadores';
 import { SesionService } from '../../core/sesion/sesion-service';
+import { Boton } from '../../shared/boton/boton';
+import { Campo } from '../../shared/campo/campo';
+import { Tarjeta } from '../../shared/tarjeta/tarjeta';
 import { destinoSeguro } from './destino-seguro';
 import { MENSAJE_CONTRASENA_RESTABLECIDA, RUTA_RECUPERAR_CONTRASENA } from './rutas-cuenta';
 
 @Component({
   selector: 'app-login-pagina',
   imports: [
+    Boton,
+    Campo,
+    Tarjeta,
     FormRoot,
     FormField,
     MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
     MatFormField,
     MatLabel,
     MatInput,

@@ -55,10 +55,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
     }
     h1 {
       margin: 0;
-      font: var(--mat-sys-headline-small);
-    }
-    .cabecera a {
-      min-height: 48px;
+      font: var(--mat-sys-headline-large);
     }
   `,
 })

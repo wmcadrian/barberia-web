@@ -1,24 +1,165 @@
+@use 'sass:map';
+@use 'sass:math';
+@use '@angular/cdk' as cdk;
 @use '@angular/material' as mat;
+@use './estilos/piezas';
 
-// Tema oscuro base. La paleta y tipografía exactas del prototipo "Oscuro clásico"
-// se ajustan en F1-11 (componentes base).
+// Tema "Oscuro clásico" del prototipo (F1-11). Es el único lugar con colores y tipografía:
+// los componentes usan los tokens `--mat-sys-*` y, para lo que Material no tiene, `--app-*`.
+
+// --- Fuentes (autoalojadas; solo el subconjunto latino, un archivo variable por familia) ---
+$rango-latino:
+  U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+  U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400 700;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: $rango-latino;
+}
+
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600 700;
+  src: url('@fontsource-variable/playfair-display/files/playfair-display-latin-wght-normal.woff2')
+    format('woff2');
+  unicode-range: $rango-latino;
+}
+
+// --- Paleta ---
+$fondo: #121212;
+$superficie: #1e1e1e;
+$superficie-2: #2a2a2a;
+$borde: #3a3a3a;
+$dorado: #c9a24a;
+$tinta: #f5f1e8;
+$tinta-secundaria: #a39e93;
+$exito: #4caf7a;
+$peligro: #e05a4f;
+
+// Ajustes de contraste sobre el prototipo (WCAG AA), solo para estos dos usos:
+$peligro-texto: #eb7d74; // Texto de la etiqueta de peligro: >= 4,5 sobre su fondo al 16 %.
+$borde-campo: #736f68; // Borde de los campos: >= 3 contra la superficie y contra el fondo.
+
+$colores: (
+  primary: $dorado,
+  on-primary: $fondo,
+  primary-container: color-mix(in srgb, $dorado 16%, $superficie),
+  on-primary-container: $dorado,
+  secondary: $dorado,
+  on-secondary: $fondo,
+  secondary-container: $superficie-2,
+  on-secondary-container: $tinta,
+  tertiary: $dorado,
+  on-tertiary: $fondo,
+  tertiary-container: color-mix(in srgb, $dorado 16%, $superficie),
+  on-tertiary-container: $tinta,
+  error: $peligro,
+  on-error: $fondo,
+  // Oscuro: con la tinta clara del prototipo el contraste era 3,2 (AA pide 4,5).
+  error-container: color-mix(in srgb, $peligro 16%, $superficie),
+  on-error-container: $tinta,
+  background: $fondo,
+  on-background: $tinta,
+  surface: $fondo,
+  surface-dim: $fondo,
+  surface-bright: $superficie-2,
+  surface-container-lowest: $fondo,
+  surface-container-low: $superficie,
+  surface-container: $superficie,
+  surface-container-high: $superficie-2,
+  surface-container-highest: $superficie-2,
+  surface-variant: $superficie-2,
+  surface-tint: $dorado,
+  on-surface: $tinta,
+  on-surface-variant: $tinta-secundaria,
+  outline: $borde,
+  outline-variant: $borde,
+  inverse-surface: $superficie-2,
+  inverse-on-surface: $tinta,
+  inverse-primary: $dorado,
+);
+
+// --- Tipografía ---
+$titulos: ('Playfair Display', Georgia, serif);
+$interfaz: ('Inter', system-ui, sans-serif);
+
+/// Tokens de un estilo de texto de Material. El tamaño va en rem para respetar el del navegador.
+@function texto($nombre, $familia, $peso, $px, $alto) {
+  $tamano: math.div($px, 16) * 1rem;
+  @return (
+    #{$nombre}: $peso #{$tamano} / #{$alto} #{$familia},
+    #{$nombre}-font: $familia,
+    #{$nombre}-weight: $peso,
+    #{$nombre}-size: $tamano,
+    #{$nombre}-line-height: $alto,
+    #{$nombre}-tracking: 0
+  );
+}
+
+$textos: (
+  texto(headline-large, $titulos, 700, 30, 1.1),
+  // Título de página
+  texto(headline-small, $titulos, 700, 24, 1.2),
+  // Título de hoja modal
+  texto(title-large, $titulos, 600, 19, 1.2),
+  // Subtítulo
+  texto(title-medium, $titulos, 600, 17, 1.2),
+  // Título de tarjeta
+  texto(title-small, $interfaz, 600, 15, 1.45),
+  texto(body-large, $interfaz, 400, 15, 1.45),
+  texto(body-medium, $interfaz, 400, 15, 1.45),
+  texto(body-small, $interfaz, 400, 12.5, 1.45),
+  texto(label-large, $interfaz, 500, 13, 1.45),
+  texto(label-medium, $interfaz, 500, 12.5, 1.45),
+  texto(label-small, $interfaz, 500, 12, 1.45)
+);
+
+$formas: (
+  corner-extra-small: 10px,
+  corner-small: 10px,
+  corner-medium: 12px,
+  corner-large: 16px,
+  corner-extra-large: 16px,
+);
+
+$ajustes: map.merge($colores, $formas);
+@each $texto in $textos {
+  $ajustes: map.merge($ajustes, $texto);
+}
+
 html {
   color-scheme: dark;
   @include mat.theme(
     (
       color: (
-        primary: mat.$orange-palette,
-        tertiary: mat.$yellow-palette,
+        primary: mat.$yellow-palette,
         theme-type: dark,
       ),
       typography: (
-        plain-family: 'Roboto, system-ui, sans-serif',
-        brand-family: 'Roboto, system-ui, sans-serif',
+        plain-family: $interfaz,
+        brand-family: $titulos,
       ),
       density: 0,
-    )
+    ),
+    $ajustes
   );
+
+  --app-exito: #{$exito};
+  --app-peligro-texto: #{$peligro-texto};
+  --app-borde-campo: #{$borde-campo};
+  --app-velo: rgb(0 0 0 / 65%);
+
+  @include piezas.tokens;
 }
+
+@include cdk.a11y-visually-hidden;
+@include piezas.clases;
 
 html,
 body {
@@ -30,4 +171,10 @@ body {
   background: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
+}
+
+// Foco visible con teclado, igual en toda la app (los campos lo muestran en su borde).
+:is(a, button, mat-card):focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
 }

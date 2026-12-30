@@ -35,6 +35,8 @@ import { FiltroAuditoria, Pagina, RegistroAuditoria } from '../../core/api/model
 import { provideAdaptadorFechas } from '../../core/fechas/adaptador-fechas';
 import { aFechaIso, desdeFechaIso, fechaHoraEn, hoyEn, sumarMeses } from '../../core/fechas/fechas';
 import { providePaginadorIntl } from '../../core/paginacion/paginador-intl';
+import { Boton } from '../../shared/boton/boton';
+import { Campo } from '../../shared/campo/campo';
 import { AuditoriaApi } from './auditoria-api';
 import { DatosDialogoCambios, DialogoCambios } from './dialogo-cambios';
 import {
@@ -77,6 +79,8 @@ const modeloDesde = (filtro: FiltrosUrl): ModeloFiltros => ({
 @Component({
   selector: 'app-auditoria-pagina',
   imports: [
+    Boton,
+    Campo,
     FormRoot,
     FormField,
     MatFormField,
@@ -300,8 +304,6 @@ export class AuditoriaPagina {
     };
     this.dialogo.open(DialogoCambios, {
       data: datos,
-      width: '720px',
-      maxWidth: 'calc(100vw - 16px)',
       autoFocus: 'first-heading',
     });
   }
