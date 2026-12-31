@@ -41,6 +41,8 @@ export interface Etiquetas {
   campo(clave: string): string;
   /** Etiqueta de un valor enumerable, o `null` si el campo no es enumerable o el valor no está. */
   valor(clave: string, valor: unknown): string | null;
+  /** Posición del campo en el catálogo; los que no están van al final. */
+  orden(clave: string): number;
 }
 
 /** Sin catálogo: nombres técnicos. */
@@ -48,6 +50,7 @@ export const ETIQUETAS_TECNICAS: Etiquetas = {
   legible: false,
   campo: (clave) => clave,
   valor: () => null,
+  orden: () => 0,
 };
 
 /**
@@ -59,6 +62,7 @@ export function etiquetasDe(campos: readonly CampoAuditoria[] | null | undefined
     return ETIQUETAS_TECNICAS;
   }
   const porClave = new Map(campos.map((campo) => [campo.clave, campo]));
+  const orden = new Map(campos.map((campo, i) => [campo.clave, i]));
   return {
     legible: true,
     campo: (clave) => porClave.get(clave)?.etiqueta ?? clave,
@@ -70,6 +74,7 @@ export function etiquetasDe(campos: readonly CampoAuditoria[] | null | undefined
       const texto = String(valor);
       return Object.hasOwn(valores, texto) ? valores[texto] : null;
     },
+    orden: (clave) => orden.get(clave) ?? campos.length,
   };
 }
 
@@ -97,6 +102,11 @@ export function iguales(a: unknown, b: unknown): boolean {
   return false;
 }
 
+/** En el orden del catálogo: la base de datos (`jsonb`) no conserva el de las claves. */
+function enOrden<T>(elementos: T[], clave: (elemento: T) => string, etiquetas: Etiquetas): T[] {
+  return elementos.sort((a, b) => etiquetas.orden(clave(a)) - etiquetas.orden(clave(b)));
+}
+
 function simple(valor: unknown, etiquetas: Etiquetas, clave: string | null): string {
   const etiqueta = clave === null ? null : etiquetas.valor(clave, valor);
   if (etiqueta !== null) {
@@ -119,7 +129,7 @@ function simple(valor: unknown, etiquetas: Etiquetas, clave: string | null): str
  * separados por " · ": "Lunes: Abre 09:00 · Cierra 18:00". Sin catálogo: "diaSemana: 1, abre: 09:00".
  */
 function objetoEnLinea(objeto: Objeto, etiquetas: Etiquetas): string {
-  const entradas = Object.entries(objeto);
+  const entradas = enOrden(Object.entries(objeto), ([clave]) => clave, etiquetas);
   if (!etiquetas.legible) {
     return entradas
       .map(([clave, v]) => `${clave}: ${enLinea(v, etiquetas, true, clave)}`)
@@ -173,7 +183,7 @@ export function lineas(
       : [TEXTO_LISTA_VACIA];
   }
   if (esObjeto(valor)) {
-    const entradas = Object.entries(valor);
+    const entradas = enOrden(Object.entries(valor), ([k]) => k, etiquetas);
     return entradas.length
       ? entradas.map(([k, v]) => `${etiquetas.campo(k)}: ${enLinea(v, etiquetas, true, k)}`)
       : [TEXTO_SIN_VALOR];
@@ -202,7 +212,8 @@ function marcar(propias: string[], otras: string[] | null, cambio: boolean): Lin
 }
 
 /**
- * Campos de un cambio, en el orden del valor nuevo (y luego los que solo estaban antes).
+ * Campos de un cambio, en el orden del catálogo. Sin él (o entre los que no están en él), en el del
+ * valor nuevo y luego los que solo estaban antes.
  * Si el valor guardado no es un objeto, se muestra como un único campo `valor`.
  */
 export function compararValores(
@@ -219,7 +230,11 @@ export function compararValores(
     !hay ? null : esObjeto(valor) ? valor : { [CLAVE_VALOR]: valor };
   const antes = comoObjeto(anterior, hayAnterior);
   const despues = comoObjeto(nuevo, hayNuevo);
-  const claves = [...new Set([...Object.keys(despues ?? {}), ...Object.keys(antes ?? {})])];
+  const claves = enOrden(
+    [...new Set([...Object.keys(despues ?? {}), ...Object.keys(antes ?? {})])],
+    (clave) => clave,
+    etiquetas,
+  );
 
   return claves.map((clave) => {
     const lineasAntes = antes ? lineas(antes[clave], etiquetas, clave) : null;

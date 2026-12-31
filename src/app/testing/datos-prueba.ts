@@ -1,4 +1,4 @@
-import { ReglasNegocio, SesionRespuesta, Usuario } from '../core/api/modelos';
+import { ReglasNegocio, Servicio, SesionRespuesta, Usuario } from '../core/api/modelos';
 
 /** Datos de prueba compartidos por los specs (solo pruebas: no se importa desde la app). */
 export const USUARIO_PRUEBA: Usuario = {
@@ -45,4 +45,20 @@ export const REGLAS_PRUEBA: ReglasNegocio = {
   horasLimiteCancelar: 24,
   toleranciaNoAsistioMin: 15,
   maxCitasActivas: 2,
+};
+
+/** F2-01: servicio activo que se ofrece, con un barbero activo y uno inactivo. */
+export const SERVICIO_PRUEBA: Servicio = {
+  id: 's-1',
+  nombre: 'Corte clásico',
+  descripcion: 'Incluye lavado',
+  duracionMin: 30,
+  precio: 25,
+  activo: true,
+  seOfrece: true,
+  motivoNoSeOfrece: null,
+  barberos: [
+    { id: 'b-1', nombre: 'Ana', activo: true },
+    { id: 'b-2', nombre: 'Luis', activo: false },
+  ],
 };

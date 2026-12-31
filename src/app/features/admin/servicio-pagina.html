@@ -1,0 +1,131 @@
+<main class="contenedor">
+  <header class="cabecera">
+    <h1 tabindex="-1" #titulo>{{ id() ? 'Editar servicio' : 'Nuevo servicio' }}</h1>
+    <a matButton routerLink="/admin/servicios">Volver a Servicios</a>
+  </header>
+
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Cargando el servicio" />
+  } @else if (mensajeCarga(); as mensaje) {
+    <p class="error" role="alert">{{ mensaje }}</p>
+    <button matButton appBoton="secundario" type="button" (click)="reintentar()">Reintentar</button>
+  } @else {
+    <form [formRoot]="formulario" class="formulario">
+      @if (errorServidor(); as mensaje) {
+        <p class="error-servidor" role="alert" tabindex="-1" #mensajeError>{{ mensaje }}</p>
+      }
+      @if (aviso(); as texto) {
+        <p class="aviso">{{ texto }}</p>
+      }
+
+      <fieldset>
+        <legend>Datos del servicio</legend>
+        <mat-form-field appCampo>
+          <mat-label>Nombre</mat-label>
+          <input matInput autocomplete="off" [formField]="formulario.nombre" />
+          <mat-hint>Por ejemplo: Corte clásico</mat-hint>
+          <mat-hint align="end">
+            {{ formulario.nombre().value().length }}/{{ maxNombre }}
+          </mat-hint>
+          @if (mensajeDelCampo(formulario.nombre); as mensaje) {
+            <mat-error>{{ mensaje }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appCampo>
+          <mat-label>Descripción (opcional)</mat-label>
+          <textarea matInput rows="3" [formField]="formulario.descripcion"></textarea>
+          <mat-hint align="end">
+            {{ formulario.descripcion().value().length }}/{{ maxDescripcion }}
+          </mat-hint>
+          @if (mensajeDelCampo(formulario.descripcion); as mensaje) {
+            <mat-error>{{ mensaje }}</mat-error>
+          }
+        </mat-form-field>
+      </fieldset>
+
+      <fieldset [attr.aria-describedby]="id() ? 'nota-citas' : null">
+        <legend>Duración y precio</legend>
+        @if (id()) {
+          <p class="nota" id="nota-citas">
+            Los cambios de duración o precio solo afectan a las citas nuevas. Las ya reservadas
+            conservan los suyos.
+          </p>
+        }
+        <mat-form-field appCampo>
+          <mat-label>Duración</mat-label>
+          <input
+            matInput
+            type="number"
+            inputmode="numeric"
+            step="5"
+            [formField]="formulario.duracionMin"
+          />
+          <span matTextSuffix>min</span>
+          <mat-hint>De 5 a 240 minutos, de 5 en 5</mat-hint>
+          @if (mensajeDelCampo(formulario.duracionMin); as mensaje) {
+            <mat-error>{{ mensaje }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appCampo>
+          <mat-label>Precio</mat-label>
+          <span matTextPrefix>S/&nbsp;</span>
+          <input
+            matInput
+            type="text"
+            inputmode="decimal"
+            autocomplete="off"
+            [formField]="formulario.precio"
+          />
+          <mat-hint>Desde S/ 10, máximo 2 decimales</mat-hint>
+          @if (mensajeDelCampo(formulario.precio); as mensaje) {
+            <mat-error>{{ mensaje }}</mat-error>
+          }
+        </mat-form-field>
+      </fieldset>
+
+      <fieldset>
+        <legend>Barberos</legend>
+        @if (opcionesBarberos().length) {
+          <mat-form-field appCampo>
+            <mat-label>Barberos que lo realizan</mat-label>
+            <mat-select multiple [formField]="formulario.barberoIds">
+              @for (barbero of opcionesBarberos(); track barbero.id) {
+                <mat-option [value]="barbero.id">
+                  {{ barbero.activo ? barbero.nombre : barbero.nombre + ' (inactivo)' }}
+                </mat-option>
+              }
+            </mat-select>
+            <mat-hint>Sin un barbero activo se guarda, pero no se ofrece al reservar</mat-hint>
+            @if (mensajeDelCampo(formulario.barberoIds); as mensaje) {
+              <mat-error>{{ mensaje }}</mat-error>
+            }
+          </mat-form-field>
+          @if (inactivosAsignados(); as nombres) {
+            <p class="nota">
+              Asignados pero inactivos: {{ nombres }}. Si los quitas y guardas, no podrás volver a
+              asignarlos mientras sigan inactivos.
+            </p>
+          }
+        } @else {
+          <p class="nota">
+            No hay barberos activos para asignar. Puedes guardar el servicio, pero no se ofrecerá al
+            reservar hasta que un barbero activo lo realice.
+          </p>
+        }
+      </fieldset>
+
+      <span class="cdk-visually-hidden" role="status">{{
+        guardando() ? 'Guardando el servicio…' : ''
+      }}</span>
+      <!-- El botón sigue enfocable mientras se guarda; un segundo envío se ignora. -->
+      <div class="acciones">
+        <button matButton appBoton type="submit" [disabled]="guardando()" disabledInteractive>
+          {{ guardando() ? 'Guardando…' : id() ? 'Guardar cambios' : 'Crear servicio' }}
+        </button>
+        <a matButton appBoton="secundario" routerLink="/admin/servicios">Cancelar</a>
+      </div>
+    </form>
+  }
+</main>

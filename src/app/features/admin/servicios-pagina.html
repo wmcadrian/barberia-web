@@ -1,0 +1,78 @@
+<main class="contenedor">
+  <header class="cabecera">
+    <h1 tabindex="-1" #titulo>Servicios</h1>
+    <a matButton routerLink="/inicio">Volver a Inicio</a>
+  </header>
+  <p class="descripcion">
+    Lo que el cliente puede elegir al reservar. Un servicio no se borra: se desactiva y se puede
+    reactivar.
+  </p>
+  <a matButton appBoton routerLink="/admin/servicios/nuevo">Nuevo servicio</a>
+
+  @if (errorLista(); as mensaje) {
+    <p class="error-servidor error-lista" role="alert" tabindex="-1" #mensajeLista>{{ mensaje }}</p>
+  }
+
+  @if (servicios.isLoading()) {
+    <mat-progress-bar class="carga" mode="indeterminate" aria-label="Cargando los servicios" />
+  } @else if (mensajeCarga(); as mensaje) {
+    <p class="error" role="alert">{{ mensaje }}</p>
+    <button matButton appBoton="secundario" type="button" (click)="servicios.reload()">
+      Reintentar
+    </button>
+  } @else {
+    <ul class="lista" role="list">
+      @for (servicio of filas(); track servicio.id) {
+        <li>
+          <mat-card appTarjeta>
+            <div class="titulo-tarjeta">
+              <h2>{{ servicio.nombre }}</h2>
+              <app-etiqueta-estado
+                [texto]="servicio.activo ? 'Activo' : 'Inactivo'"
+                [tono]="servicio.activo ? 'exito' : 'neutro'"
+              />
+            </div>
+            <p class="dato-principal">
+              {{ servicio.duracionMin }} min · {{ servicio.precio | currency: 'PEN' }}
+            </p>
+            @if (servicio.descripcion) {
+              <p class="texto-libre">{{ servicio.descripcion }}</p>
+            }
+            <p><span class="secundario">Barberos:</span> {{ servicio.barberosTexto }}</p>
+            @if (servicio.aviso) {
+              <p class="aviso">{{ servicio.aviso }}</p>
+            }
+            @if (errorCambio(); as error) {
+              @if (error.id === servicio.id) {
+                <p class="error-servidor" role="alert">{{ error.mensaje }}</p>
+              }
+            }
+            <div class="acciones">
+              <a
+                matButton
+                [routerLink]="['/admin/servicios', servicio.id]"
+                [attr.aria-label]="'Editar ' + servicio.nombre"
+                >Editar</a
+              >
+              <!-- Sigue enfocable mientras se guarda, para no perder el foco. -->
+              <button
+                matButton
+                type="button"
+                [disabled]="cambiando() !== null"
+                disabledInteractive
+                [attr.aria-label]="
+                  (servicio.activo ? 'Desactivar ' : 'Reactivar ') + servicio.nombre
+                "
+                (click)="servicio.activo ? confirmarDesactivar(servicio) : reactivar(servicio)"
+              >
+                {{ servicio.activo ? 'Desactivar' : 'Reactivar' }}
+              </button>
+            </div>
+          </mat-card>
+        </li>
+      } @empty {
+        <li class="vacio">Todavía no hay servicios. Crea el primero para poder ofrecerlo.</li>
+      }
+    </ul>
+  }
+</main>

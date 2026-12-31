@@ -49,7 +49,7 @@ export class InicioPagina {
     return error ? mensajeDeError(error) : null;
   });
   protected readonly saliendo = signal(false);
-  /** F1-06 y F1-07: accesos del admin (el menú por rol completo llega en F1-04). */
+  /** F1-06, F1-07 y F2-01: accesos del admin (el menú por rol completo llega en F1-04). */
   protected readonly esAdmin = computed(() => this.sesion.tieneRol('ADMIN'));
 
   protected cerrarSesion(): void {

@@ -45,6 +45,7 @@ import { Boton } from '../../shared/boton/boton';
 import { Campo } from '../../shared/campo/campo';
 import { ConfiguracionApi } from './configuracion-api';
 import { mensajeDelCampo } from './mensajes-campo';
+import { aMontoValidado, errorDeMonto } from './montos';
 import { ConCambiosSinGuardar } from './salir-sin-guardar';
 
 /** Valores que acepta el backend para el intervalo entre inicios de cita (minutos). */
@@ -77,23 +78,6 @@ function aModelo({ zonaHoraria: _zona, adelantoMonto, ...reglas }: ReglasNegocio
 
 const MENSAJE_MONTO = 'Debe estar entre S/ 0.00 y S/ 500.00';
 
-/** Valida el monto escrito: número de 0 a 500 con como mucho 2 decimales. */
-function errorDelMonto(texto: string) {
-  if (!texto.trim()) {
-    return undefined;
-  }
-  const monto = Number(texto);
-  if (Number.isNaN(monto)) {
-    return { kind: 'monto', message: 'Ingresa un monto válido' };
-  }
-  if (monto < 0 || monto > 500) {
-    return { kind: 'monto', message: MENSAJE_MONTO };
-  }
-  return tieneHastaDosDecimales(monto)
-    ? undefined
-    : { kind: 'decimales', message: 'Usa como máximo 2 decimales' };
-}
-
 /** Obligatorio, entero y dentro de [minimo, maximo] (mismos límites que el backend). */
 function enteroEntre(campo: SchemaPath<number | null>, minimo: number, maximo: number): void {
   const mensaje = `Debe estar entre ${minimo} y ${maximo}`;
@@ -106,12 +90,6 @@ function enteroEntre(campo: SchemaPath<number | null>, minimo: number, maximo: n
   });
   min(campo, minimo, { message: mensaje });
   max(campo, maximo, { message: mensaje });
-}
-
-/** Como mucho 2 decimales (`@Digits(fraction = 2)`), tolerando el redondeo binario. */
-export function tieneHastaDosDecimales(valor: number): boolean {
-  const centimos = valor * 100;
-  return Math.abs(centimos - Math.round(centimos)) < 1e-6;
 }
 
 /** F1-06: el admin cambia las reglas del negocio (todas juntas). */
@@ -167,7 +145,13 @@ export class ReglasPagina implements ConCambiosSinGuardar {
       enteroEntre(campo.anticipacionMin, 0, 1440);
       enteroEntre(campo.diasMaxAdelante, 1, 365);
       required(campo.adelantoMonto, { message: 'Ingresa un monto' });
-      validate(campo.adelantoMonto, ({ value }) => errorDelMonto(value()));
+      validate(campo.adelantoMonto, ({ value }) =>
+        errorDeMonto(
+          value(),
+          { valor: 0, mensaje: MENSAJE_MONTO },
+          { valor: 500, mensaje: MENSAJE_MONTO },
+        ),
+      );
       enteroEntre(campo.minutosParaPagar, 5, 120);
       enteroEntre(campo.horasParaValidar, 1, 48);
       enteroEntre(campo.horasLimiteCancelar, 0, 168);
@@ -221,7 +205,7 @@ export class ReglasPagina implements ConCambiosSinGuardar {
     this.formulario().reset();
   }
 
-  /** El formulario ya validó que no hay vacíos. El monto se redondea a céntimos. */
+  /** El formulario ya validó que no hay vacíos. */
   private peticion(): ReglasNegocioPeticion {
     const m = this.modelo();
     return {
@@ -229,7 +213,7 @@ export class ReglasPagina implements ConCambiosSinGuardar {
       margenMin: m.margenMin ?? 0,
       anticipacionMin: m.anticipacionMin ?? 0,
       diasMaxAdelante: m.diasMaxAdelante ?? 0,
-      adelantoMonto: Math.round(Number(m.adelantoMonto) * 100) / 100,
+      adelantoMonto: aMontoValidado(m.adelantoMonto),
       minutosParaPagar: m.minutosParaPagar ?? 0,
       horasParaValidar: m.horasParaValidar ?? 0,
       horasLimiteCancelar: m.horasLimiteCancelar ?? 0,

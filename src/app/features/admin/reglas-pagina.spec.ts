@@ -13,7 +13,7 @@ import { Avisos } from '../../core/avisos/avisos';
 import { autenticacionInterceptor } from '../../core/sesion/autenticacion-interceptor';
 import { REGLAS_PRUEBA } from '../../testing/datos-prueba';
 import { iniciarSesionPrueba } from '../../testing/sesion-prueba';
-import { ReglasPagina, tieneHastaDosDecimales } from './reglas-pagina';
+import { ReglasPagina } from './reglas-pagina';
 
 const URL = `${environment.apiUrl}/api/admin/configuracion/reglas`;
 
@@ -117,7 +117,19 @@ describe('ReglasPagina', () => {
     [/Reservar como máximo/, '366', 'Debe estar entre 1 y 365'],
     ['Máximo de citas activas por cliente', '11', 'Debe estar entre 1 y 10'],
     ['Monto del adelanto', '500.01', 'Debe estar entre S/ 0.00 y S/ 500.00'],
-    ['Monto del adelanto', '10.555', 'Usa como máximo 2 decimales'],
+    ['Monto del adelanto', '10.555', 'Usa como máximo 2 decimales, sin separador de miles'],
+    ['Monto del adelanto', '-1', 'Debe estar entre S/ 0.00 y S/ 500.00'],
+    [
+      'Monto del adelanto',
+      '1,234.50',
+      'Escribe solo el importe, sin separador de miles (por ejemplo, 25.50)',
+    ],
+    ['Monto del adelanto', '', 'Ingresa un monto'],
+    [
+      'Monto del adelanto',
+      '   ',
+      'Escribe solo el importe, sin separador de miles (por ejemplo, 25.50)',
+    ],
     ['Tiempo del cliente para pagar', '4', 'Debe estar entre 5 y 120'],
     ['Tiempo para validar el pago', '49', 'Debe estar entre 1 y 48'],
     [/Cancelar hasta/, '169', 'Debe estar entre 0 y 168'],
@@ -133,7 +145,7 @@ describe('ReglasPagina', () => {
   it('guarda todas las reglas y avisa', async () => {
     await cargar();
     await (await input('Margen entre citas')).setValue('15');
-    await (await input('Monto del adelanto')).setValue('12.5');
+    await (await input('Monto del adelanto')).setValue('12,5');
     const intervalo = await loader.getHarness(MatSelectHarness);
     await intervalo.open();
     await intervalo.clickOptions({ text: '15 min' });
@@ -275,13 +287,5 @@ describe('ReglasPagina', () => {
       expect(document.activeElement?.getAttribute('role')).toBe('alert');
       expect(document.activeElement?.textContent).toContain('No se pudo guardar');
     });
-  });
-});
-
-describe('tieneHastaDosDecimales', () => {
-  it('tolera el redondeo binario', () => {
-    expect(tieneHastaDosDecimales(0.1 + 0.2)).toBe(true);
-    expect(tieneHastaDosDecimales(19.99)).toBe(true);
-    expect(tieneHastaDosDecimales(10.005)).toBe(false);
   });
 });

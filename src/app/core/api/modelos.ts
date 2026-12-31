@@ -215,3 +215,42 @@ export interface FiltroAuditoria {
   pagina: number;
   tamano: number;
 }
+
+// --- F2-01: servicios ---
+
+/** Un barbero para elegirlo en un servicio (`GET /api/admin/barberos`, también los inactivos). */
+export interface BarberoResumen {
+  id: string;
+  nombre: string;
+  activo: boolean;
+}
+
+/**
+ * Por qué un servicio no se ofrece al reservar: está desactivado, ningún barbero activo lo realiza,
+ * o ninguno de sus barberos activos tiene Yape. Lo decide el backend.
+ */
+export type MotivoNoSeOfrece = 'INACTIVO' | 'SIN_BARBEROS' | 'SIN_YAPE';
+
+/** Un servicio para el admin (`/api/admin/servicios`). `precio` en soles; `barberos` por nombre. */
+export interface Servicio {
+  id: string;
+  nombre: string;
+  descripcion: string | null;
+  duracionMin: number;
+  precio: number;
+  activo: boolean;
+  seOfrece: boolean;
+  /** Null si se ofrece. */
+  motivoNoSeOfrece: MotivoNoSeOfrece | null;
+  /** Incluye los barberos inactivos que siguen asignados. */
+  barberos: BarberoResumen[];
+}
+
+/** Cuerpo para crear o editar un servicio: reemplaza todos los datos, salvo `activo`. */
+export interface ServicioPeticion {
+  nombre: string;
+  descripcion: string | null;
+  duracionMin: number;
+  precio: number;
+  barberoIds: string[];
+}

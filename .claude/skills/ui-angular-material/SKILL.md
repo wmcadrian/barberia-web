@@ -48,8 +48,14 @@ Cada directiva se agrega a los `imports` junto con el componente de Material que
 | Confirmaciones | `DialogoConfirmacion` (`MatDialog` + `app-hoja-modal`) |
 | Avisos breves | `MatSnackBar` (éxito y errores de la API) |
 | Listas del admin | `mat-table` con `mat-paginator` y `mat-sort` |
+| Lista con texto largo o avisos por elemento | tarjetas (ver abajo) |
 | Navegación | `mat-toolbar` + `mat-sidenav` (admin y barbero) |
 | Cargas | `mat-progress-bar` / `mat-progress-spinner` |
+
+**Tarjetas en vez de tabla.** La regla para las listas del admin es `mat-table`. Se usan tarjetas
+(`<ul role="list">` con `mat-card appTarjeta`) solo si la lista es corta y sin paginar, no hace falta
+comparar columnas ni ordenar, y cada elemento lleva texto largo, avisos o varias acciones que no caben
+en columnas a 360 px. Ejemplo: `servicios-pagina` (F2-01).
 
 ## Responsive
 - Primero móvil: la mayoría de clientes reserva desde el celular.

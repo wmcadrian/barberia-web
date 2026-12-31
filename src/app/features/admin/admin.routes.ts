@@ -28,6 +28,24 @@ export const ADMIN_RUTAS: Routes = [
     ],
   },
   {
+    // F2-01: servicios. No se borran: se desactivan y reactivan desde la lista.
+    path: 'servicios',
+    title: 'Servicios',
+    loadComponent: () => import('./servicios-pagina').then((m) => m.ServiciosPagina),
+  },
+  {
+    path: 'servicios/nuevo',
+    title: 'Nuevo servicio',
+    loadComponent: () => import('./servicio-pagina').then((m) => m.ServicioPagina),
+    canDeactivate: [salirSinGuardarGuard],
+  },
+  {
+    path: 'servicios/:id',
+    title: 'Editar servicio',
+    loadComponent: () => import('./servicio-pagina').then((m) => m.ServicioPagina),
+    canDeactivate: [salirSinGuardarGuard],
+  },
+  {
     // F1-07: consulta de la auditoría. Filtros y página en los parámetros de la URL.
     path: 'auditoria',
     title: 'Auditoría',

@@ -96,6 +96,43 @@ describe('cambios de auditoría', () => {
     expect(desconocido.etiqueta).toBe('otro');
   });
 
+  it('muestra un servicio (F2-01) con sus barberos y marca solo lo que cambió', () => {
+    const etiquetas = etiquetasDe([
+      { clave: 'nombre', etiqueta: 'Nombre' },
+      { clave: 'descripcion', etiqueta: 'Descripción' },
+      { clave: 'duracionMin', etiqueta: 'Duración (min)' },
+      { clave: 'precio', etiqueta: 'Precio (S/)' },
+      { clave: 'activo', etiqueta: 'Activo', valores: { true: 'Sí', false: 'No' } },
+      { clave: 'barberos', etiqueta: 'Barberos que lo realizan' },
+      { clave: 'barbero', etiqueta: 'Barbero' },
+      { clave: 'barberoId', etiqueta: 'Id del barbero' },
+    ]);
+    const ana = { barbero: 'Ana', barberoId: 'b-1' };
+    const antes = {
+      // Orden real de la API: `jsonb` guarda las claves por longitud y luego por texto.
+      activo: true,
+      nombre: 'Corte',
+      precio: 25,
+      barberos: [],
+      descripcion: null,
+      duracionMin: 30,
+      nuevoCampo: 'x',
+    };
+    const campos = compararValores(antes, { ...antes, activo: false, barberos: [ana] }, etiquetas);
+    expect(campos.map((c) => [c.etiqueta, c.nuevo?.map((l) => l.texto), c.cambio])).toEqual([
+      ['Nombre', ['Corte'], false],
+      ['Descripción', ['Sin valor'], false],
+      ['Duración (min)', ['30'], false],
+      ['Precio (S/)', ['25'], false],
+      ['Activo', ['No'], true],
+      ['Barberos que lo realizan', ['Barbero Ana · Id del barbero b-1'], true],
+      // Fuera del catálogo: al final.
+      ['nuevoCampo', ['x'], false],
+    ]);
+    expect(campos[4].anterior).toEqual([{ texto: 'Sí', cambio: true }]);
+    expect(campos[5].anterior).toEqual([{ texto: 'Ninguno', cambio: true }]);
+  });
+
   it('sin catálogo usa los nombres técnicos', () => {
     const [dias] = compararValores(null, { dias: [{ diaSemana: 1, abre: '09:00' }] }, etiquetasDe(null));
     expect(dias.etiqueta).toBe('dias');

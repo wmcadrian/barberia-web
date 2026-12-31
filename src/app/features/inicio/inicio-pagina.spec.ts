@@ -118,14 +118,20 @@ describe('InicioPagina', () => {
       (a) => a.textContent?.trim() === 'Auditoría',
     );
 
-  it('un cliente no ve el acceso a la configuración del negocio ni a la auditoría', async () => {
+  const enlaceServicios = () =>
+    [...(fixture.nativeElement as HTMLElement).querySelectorAll('a')].find(
+      (a) => a.textContent?.trim() === 'Servicios',
+    );
+
+  it('un cliente no ve los accesos del admin', async () => {
     http.expectOne(`${API}/api/yo`).flush(USUARIO_PRUEBA);
     await fixture.whenStable();
     expect(enlaceConfiguracion()).toBeUndefined();
     expect(enlaceAuditoria()).toBeUndefined();
+    expect(enlaceServicios()).toBeUndefined();
   });
 
-  it('el admin ve el acceso a la configuración del negocio', async () => {
+  it('el admin ve los accesos a la configuración, los servicios y la auditoría', async () => {
     http.expectOne(`${API}/api/yo`).flush(USUARIO_PRUEBA);
     const sesion = TestBed.inject(SesionService);
     const login = firstValueFrom(sesion.iniciarSesion({ email: 'a@b.pe', contrasena: 'x' }));
@@ -136,5 +142,6 @@ describe('InicioPagina', () => {
     await fixture.whenStable();
     expect(enlaceConfiguracion()?.getAttribute('href')).toBe('/admin/configuracion');
     expect(enlaceAuditoria()?.getAttribute('href')).toBe('/admin/auditoria');
+    expect(enlaceServicios()?.getAttribute('href')).toBe('/admin/servicios');
   });
 });

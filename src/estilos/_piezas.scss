@@ -208,6 +208,7 @@ $movil: 'max-width: 599.98px'; // mismo corte que MatDialog
     }
 
     &:has([matTextPrefix]) input {
+      box-sizing: border-box; // Si no, se sale de la caja y el campo se desplaza al enfocarlo.
       padding-inline-start: 1.5rem;
     }
 
